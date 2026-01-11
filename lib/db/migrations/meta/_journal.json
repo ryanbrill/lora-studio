@@ -8,6 +8,13 @@
       "when": 1768166540974,
       "tag": "0000_wild_dragon_lord",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1768172659096,
+      "tag": "0001_aberrant_northstar",
+      "breakpoints": true
     }
   ]
 }

@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { cropRegions, images } from '@/lib/db/schema';
-import { createCropRegionSchema, updateCropRegionSchema } from '@/lib/utils/validators';
-import { eq, and } from 'drizzle-orm';
+import { cropRegions, images, projects } from '@/lib/db/schema';
+import { createCropRegionSchema, updateCropRegionSchema, parseResolution } from '@/lib/utils/validators';
+import { eq, and, sql } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import { imageProcessor } from '@/lib/services/image-processor';
-import { getImagePath, getThumbnailPath } from '@/lib/utils/file-storage';
+import { getImagePath, getThumbnailPath, getCroppedImagePath, getRelativeCroppedImagePath, getRelativeThumbnailPath, deleteFile } from '@/lib/utils/file-storage';
 
 // GET /api/images/[id]/crops - List all crop regions for an image
 export async function GET(
@@ -69,25 +69,60 @@ export async function POST(
 
     await db.insert(cropRegions).values(newCrop);
 
-    // Regenerate thumbnail with crop
+    // Generate cropped image at target resolution and update thumbnail
     try {
       const imageRecord = image[0];
+      
+      // Get project to access target resolution
+      const project = await db
+        .select()
+        .from(projects)
+        .where(eq(projects.id, imageRecord.projectId))
+        .limit(1);
+
+      if (project.length === 0) {
+        throw new Error('Project not found');
+      }
+
+      const targetResolution = parseResolution(project[0].defaultResolution);
       const imagePath = getImagePath(imageRecord.projectId, imageRecord.filename);
+      const croppedImagePath = getCroppedImagePath(imageRecord.projectId, imageRecord.id);
       const thumbnailPath = getThumbnailPath(imageRecord.projectId, imageRecord.id);
 
-      await imageProcessor.generateCroppedThumbnail(
+      // Generate cropped image at target resolution
+      await imageProcessor.crop(
         imagePath,
-        thumbnailPath,
+        croppedImagePath,
         {
           x: validatedData.x,
           y: validatedData.y,
           width: validatedData.width,
           height: validatedData.height,
-        }
+        },
+        targetResolution
       );
-    } catch (thumbnailError) {
-      console.error('Error regenerating thumbnail:', thumbnailError);
-      // Don't fail the request if thumbnail generation fails
+
+      // Generate thumbnail from the cropped image (not from source)
+      await imageProcessor.generateThumbnail(croppedImagePath, thumbnailPath);
+
+      // Update image metadata with cropped image path
+      const currentMetadata = imageRecord.metadata ? JSON.parse(imageRecord.metadata) : {};
+      const updatedMetadata = {
+        ...currentMetadata,
+        croppedImagePath: getRelativeCroppedImagePath(imageRecord.projectId, imageRecord.id),
+        thumbnailPath: getRelativeThumbnailPath(imageRecord.projectId, imageRecord.id),
+      };
+
+      await db
+        .update(images)
+        .set({ 
+          metadata: JSON.stringify(updatedMetadata),
+          updatedAt: sql`(unixepoch())`
+        })
+        .where(eq(images.id, id));
+    } catch (imageError) {
+      console.error('Error generating cropped image:', imageError);
+      // Don't fail the request if image generation fails
     }
 
     return NextResponse.json(newCrop, { status: 201 });
@@ -185,7 +220,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Crop region not found' }, { status: 404 });
     }
 
-    // Regenerate thumbnail from full image (no crop)
+    // Delete cropped image file and regenerate thumbnail from full image (no crop)
     try {
       const imageRecord = await db
         .select()
@@ -197,8 +232,31 @@ export async function DELETE(
         const img = imageRecord[0];
         const imagePath = getImagePath(img.projectId, img.filename);
         const thumbnailPath = getThumbnailPath(img.projectId, img.id);
+        const croppedImagePath = getCroppedImagePath(img.projectId, img.id);
 
+        // Delete cropped image file if it exists
+        await deleteFile(croppedImagePath);
+
+        // Regenerate thumbnail from original image
         await imageProcessor.generateThumbnail(imagePath, thumbnailPath);
+
+        // Update image metadata to remove cropped image path
+        const currentMetadata = img.metadata ? JSON.parse(img.metadata) : {};
+        const updatedMetadata = {
+          ...currentMetadata,
+          croppedImagePath: undefined,
+          thumbnailPath: getRelativeThumbnailPath(img.projectId, img.id),
+        };
+        // Remove croppedImagePath from metadata
+        delete updatedMetadata.croppedImagePath;
+
+        await db
+          .update(images)
+          .set({ 
+            metadata: JSON.stringify(updatedMetadata),
+            updatedAt: sql`(unixepoch())`
+          })
+          .where(eq(images.id, id));
       }
     } catch (thumbnailError) {
       console.error('Error regenerating thumbnail:', thumbnailError);

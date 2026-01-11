@@ -25,6 +25,7 @@ export function ImageEditor({ image, project }: ImageEditorProps) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [activeCrop, setActiveCrop] = useState<CropRegion | null>(null);
+  const [cropLoading, setCropLoading] = useState(true);
   const [savingCrop, setSavingCrop] = useState(false);
 
   const handleSave = async () => {
@@ -83,6 +84,7 @@ export function ImageEditor({ image, project }: ImageEditorProps) {
 
   // Fetch active crop
   const fetchActiveCrop = async () => {
+    setCropLoading(true);
     try {
       const response = await fetch(`/api/images/${image.id}/crops`);
       if (response.ok) {
@@ -92,6 +94,8 @@ export function ImageEditor({ image, project }: ImageEditorProps) {
       }
     } catch (err) {
       console.error('Failed to fetch crop:', err);
+    } finally {
+      setCropLoading(false);
     }
   };
 
@@ -106,6 +110,10 @@ export function ImageEditor({ image, project }: ImageEditorProps) {
     y: number;
     width: number;
     height: number;
+    croppedAreaX?: number;
+    croppedAreaY?: number;
+    croppedAreaWidth?: number;
+    croppedAreaHeight?: number;
   }) => {
     setSavingCrop(true);
     setError(null);
@@ -277,15 +285,27 @@ export function ImageEditor({ image, project }: ImageEditorProps) {
             </p>
           </CardHeader>
           <CardContent>
-            <CropTool
-              imageUrl={image.filePath}
-              imageWidth={image.width}
-              imageHeight={image.height}
-              targetResolution={project.defaultResolution}
-              onSaveCrop={handleSaveCrop}
-              saving={savingCrop}
-              hasCrop={!!activeCrop}
-            />
+            {cropLoading ? (
+              <div className="h-[500px] flex items-center justify-center bg-muted rounded-lg">
+                <p className="text-muted-foreground">Loading crop data...</p>
+              </div>
+            ) : (
+              <CropTool
+                imageUrl={image.filePath}
+                imageWidth={image.width}
+                imageHeight={image.height}
+                targetResolution={project.defaultResolution}
+                onSaveCrop={handleSaveCrop}
+                saving={savingCrop}
+                hasCrop={!!activeCrop}
+                initialCroppedArea={activeCrop && activeCrop.croppedAreaX !== null && activeCrop.croppedAreaY !== null ? {
+                  x: activeCrop.croppedAreaX!,
+                  y: activeCrop.croppedAreaY!,
+                  width: activeCrop.croppedAreaWidth!,
+                  height: activeCrop.croppedAreaHeight!,
+                } : undefined}
+              />
+            )}
           </CardContent>
         </Card>
       </div>

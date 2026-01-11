@@ -62,6 +62,20 @@ export function getRelativeThumbnailPath(projectId: string, imageId: string): st
 }
 
 /**
+ * Get cropped image path for an image
+ */
+export function getCroppedImagePath(projectId: string, imageId: string): string {
+  return path.join(getProjectUploadDir(projectId), `${imageId}_cropped.jpg`);
+}
+
+/**
+ * Get relative cropped image path
+ */
+export function getRelativeCroppedImagePath(projectId: string, imageId: string): string {
+  return `/uploads/${projectId}/${imageId}_cropped.jpg`;
+}
+
+/**
  * Delete a file
  */
 export async function deleteFile(filePath: string): Promise<void> {

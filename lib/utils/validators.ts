@@ -32,6 +32,11 @@ export const createCropRegionSchema = z.object({
   y: z.number().int().min(0),
   width: z.number().int().min(1),
   height: z.number().int().min(1),
+  // Percentage-based crop area for perfect restoration (like localStorage example)
+  croppedAreaX: z.number().optional(),
+  croppedAreaY: z.number().optional(),
+  croppedAreaWidth: z.number().optional(),
+  croppedAreaHeight: z.number().optional(),
   isActive: z.boolean().optional().default(false),
 });
 

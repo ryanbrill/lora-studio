@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import Cropper from 'react-easy-crop';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -16,9 +16,19 @@ interface CropToolProps {
     y: number;
     width: number;
     height: number;
+    croppedAreaX?: number;
+    croppedAreaY?: number;
+    croppedAreaWidth?: number;
+    croppedAreaHeight?: number;
   }) => Promise<void>;
   saving: boolean;
   hasCrop: boolean;
+  initialCroppedArea?: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
 }
 
 interface Point {
@@ -41,28 +51,39 @@ export function CropTool({
   onSaveCrop,
   saving,
   hasCrop,
+  initialCroppedArea,
 }: CropToolProps) {
-  const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState(1);
-  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
-
   // Parse target resolution for aspect ratio (always square for LoRa)
   const { width: targetWidth, height: targetHeight } =
     parseResolution(targetResolution);
   const aspect = targetWidth / targetHeight;
 
+  const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
+  const [croppedArea, setCroppedArea] = useState<Area | null>(null);
+
+  // Use saved percentage-based croppedArea directly (like localStorage example)
+  const initialCroppedAreaPercentages = initialCroppedArea || undefined;
+
   const onCropComplete = useCallback((croppedArea: Area, croppedAreaPixels: Area) => {
+    setCroppedArea(croppedArea);
     setCroppedAreaPixels(croppedAreaPixels);
   }, []);
 
   const handleSave = async () => {
-    if (!croppedAreaPixels) return;
+    if (!croppedAreaPixels || !croppedArea) return;
 
     await onSaveCrop({
       x: Math.round(croppedAreaPixels.x),
       y: Math.round(croppedAreaPixels.y),
       width: Math.round(croppedAreaPixels.width),
       height: Math.round(croppedAreaPixels.height),
+      // Save percentage-based croppedArea for perfect restoration (like localStorage example)
+      croppedAreaX: croppedArea.x,
+      croppedAreaY: croppedArea.y,
+      croppedAreaWidth: croppedArea.width,
+      croppedAreaHeight: croppedArea.height,
     });
   };
 
@@ -78,6 +99,7 @@ export function CropTool({
           onCropChange={setCrop}
           onZoomChange={setZoom}
           onCropComplete={onCropComplete}
+          initialCroppedAreaPercentages={initialCroppedAreaPercentages}
         />
       </div>
 

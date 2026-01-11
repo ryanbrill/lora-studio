@@ -46,10 +46,16 @@ export const cropRegions = sqliteTable('crop_regions', {
     .notNull()
     .references(() => images.id, { onDelete: 'cascade' }),
   name: text('name'),
+  // Pixel coordinates for image processing
   x: integer('x').notNull(),
   y: integer('y').notNull(),
   width: integer('width').notNull(),
   height: integer('height').notNull(),
+  // Percentage coordinates for perfect restoration (like localStorage example)
+  croppedAreaX: real('cropped_area_x'),
+  croppedAreaY: real('cropped_area_y'),
+  croppedAreaWidth: real('cropped_area_width'),
+  croppedAreaHeight: real('cropped_area_height'),
   isActive: integer('is_active', { mode: 'boolean' }).default(false),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
