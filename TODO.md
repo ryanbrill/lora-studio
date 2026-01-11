@@ -1,106 +1,125 @@
 # LoRa Studio - Implementation Todo List
 
-## 🎯 MVP PHASE 1: Core Foundation
+## 📊 Current Status
+- ✅ **Phase 1: Core Foundation** - COMPLETED
+- ✅ **Phase 2: Image Upload & Manual Editing** - COMPLETED
+- ✅ **Phase 3: Manual Crop Control** - COMPLETED
+- 🎯 **Next: Phase 4 - Basic Export**
+
+---
+
+## 🎯 MVP PHASE 1: Core Foundation ✅ COMPLETED
 
 ### Database Setup
-- [ ] Install core dependencies: `npm install better-sqlite3 drizzle-orm zod`
-- [ ] Install dev dependencies: `npm install -D drizzle-kit @types/better-sqlite3`
-- [ ] Create `/drizzle.config.ts` - Drizzle configuration
-- [ ] Create `/lib/db/schema.ts` - MVP schema (3 tables: projects, images, cropRegions)
-- [ ] Create `/lib/db/index.ts` - Database client
-- [ ] Create `/data` directory for SQLite database
-- [ ] Run: `npx drizzle-kit generate` to generate migrations
-- [ ] Run: `npx drizzle-kit migrate` to apply migrations
+- [x] Install core dependencies: `npm install better-sqlite3 drizzle-orm zod`
+- [x] Install dev dependencies: `npm install -D drizzle-kit @types/better-sqlite3`
+- [x] Create `/drizzle.config.ts` - Drizzle configuration
+- [x] Create `/lib/db/schema.ts` - MVP schema (3 tables: projects, images, cropRegions)
+- [x] Create `/lib/db/index.ts` - Database client
+- [x] Create `/data` directory for SQLite database
+- [x] Run: `npx drizzle-kit generate` to generate migrations
+- [x] Run: `npx drizzle-kit migrate` to apply migrations
 
 ### Validation & Utilities
-- [ ] Create `/lib/utils/validators.ts` - Zod schemas for projects, images, crops
+- [x] Create `/lib/utils/validators.ts` - Zod schemas for projects, images, crops
 
 ### Base UI Components
-- [ ] Create `/components/ui/button.tsx`
-- [ ] Create `/components/ui/input.tsx`
-- [ ] Create `/components/ui/card.tsx`
-- [ ] Create `/components/ui/dialog.tsx`
-- [ ] Create `/components/ui/label.tsx`
-- [ ] Create `/components/ui/textarea.tsx`
+- [x] Create `/components/ui/button.tsx`
+- [x] Create `/components/ui/input.tsx`
+- [x] Create `/components/ui/card.tsx`
+- [x] Create `/components/ui/dialog.tsx`
+- [x] Create `/components/ui/label.tsx`
+- [x] Create `/components/ui/textarea.tsx`
+- [x] Create `/components/ui/select.tsx` - Dropdown for resolution selection
 
 ### Project Management API
-- [ ] Create `/app/api/projects/route.ts` - GET (list all), POST (create)
-- [ ] Create `/app/api/projects/[id]/route.ts` - GET (single), PATCH (update), DELETE
+- [x] Create `/app/api/projects/route.ts` - GET (list all), POST (create)
+- [x] Create `/app/api/projects/[id]/route.ts` - GET (single), PATCH (update), DELETE
 
 ### Project Management UI
-- [ ] Create `/components/projects/project-card.tsx` - Display project as card
-- [ ] Create `/components/projects/project-form.tsx` - Create/edit form
-- [ ] Create `/app/projects/page.tsx` - Projects list/dashboard
-- [ ] Create `/app/projects/new/page.tsx` - Create new project
-- [ ] Update `/app/page.tsx` - Landing page with link to projects
+- [x] Create `/components/projects/project-card.tsx` - Display project as card
+- [x] Create `/components/projects/project-form.tsx` - Create/edit form with resolution dropdown
+- [x] Create `/app/projects/page.tsx` - Projects list/dashboard
+- [x] Create `/app/projects/new/page.tsx` - Create new project
+- [x] Update `/app/page.tsx` - Landing page with link to projects
 
 ### Phase 1 Validation
-- [ ] ✅ Can create a new project
-- [ ] ✅ Can list all projects
-- [ ] ✅ Can view a single project
-- [ ] ✅ Can edit a project
-- [ ] ✅ Can delete a project
+- [x] ✅ Can create a new project
+- [x] ✅ Can list all projects
+- [x] ✅ Can view a single project
+- [x] ✅ Can edit a project
+- [x] ✅ Can delete a project
 
 ---
 
-## 🎯 MVP PHASE 2: Image Upload & Manual Editing
+## 🎯 MVP PHASE 2: Image Upload & Manual Editing ✅ COMPLETED
 
 ### Image Processing Dependencies
-- [ ] Install: `npm install formidable sharp react-dropzone`
-- [ ] Install dev: `npm install -D @types/formidable`
+- [x] Install: `npm install formidable sharp react-dropzone`
+- [x] Install dev: `npm install -D @types/formidable`
 
 ### Image Processing Services
-- [ ] Create `/lib/services/image-processor.ts` - Sharp service (metadata extraction, thumbnails)
-- [ ] Create `/lib/utils/file-storage.ts` - File upload/save/delete utilities
-- [ ] Create `/public/uploads/.gitkeep` - Ensure uploads directory exists
+- [x] Create `/lib/services/image-processor.ts` - Sharp service (metadata extraction, thumbnails)
+- [x] Create `/lib/utils/file-storage.ts` - File upload/save/delete utilities
+- [x] Create `/lib/utils/format.ts` - Browser-safe formatting utilities
+- [x] Create `/public/uploads/.gitkeep` - Ensure uploads directory exists
 
 ### Image API Routes
-- [ ] Create `/app/api/projects/[id]/images/route.ts` - POST (upload), GET (list images)
-- [ ] Create `/app/api/images/[id]/route.ts` - GET (single), PATCH (update caption), DELETE
+- [x] Create `/app/api/projects/[id]/images/route.ts` - POST (upload), GET (list images)
+- [x] Create `/app/api/images/[id]/route.ts` - GET (single), PATCH (update caption), DELETE
 
 ### Image UI Components
-- [ ] Create `/components/images/image-uploader.tsx` - Drag & drop with react-dropzone
-- [ ] Create `/components/images/image-grid.tsx` - Simple grid (no virtualization yet)
-- [ ] Create `/components/images/image-card.tsx` - Thumbnail card with quick info
+- [x] Create `/components/images/image-uploader.tsx` - Drag & drop with react-dropzone
+- [x] Create `/components/images/image-grid.tsx` - Simple grid (no virtualization yet)
+- [x] Create `/components/images/image-card.tsx` - Thumbnail card with quick info
 
 ### Image Pages
-- [ ] Create `/app/projects/[id]/page.tsx` - Image grid view with uploader
-- [ ] Create `/app/projects/[id]/image/[imageId]/page.tsx` - Image editor with caption textarea
+- [x] Create `/app/projects/[id]/page.tsx` - Image grid view with uploader
+- [x] Create `/app/projects/[id]/image/[imageId]/page.tsx` - Image editor with caption textarea
 
 ### Phase 2 Validation
-- [ ] ✅ Can drag & drop upload images to a project
-- [ ] ✅ Can view images in grid
-- [ ] ✅ Can click image to open editor
-- [ ] ✅ Can manually type/edit captions
-- [ ] ✅ Can save caption changes
-- [ ] ✅ Can delete images
+- [x] ✅ Can drag & drop upload images to a project
+- [x] ✅ Can view images in grid
+- [x] ✅ Can click image to open editor
+- [x] ✅ Can manually type/edit captions
+- [x] ✅ Can save caption changes
+- [x] ✅ Can delete images
 
 ---
 
-## 🎯 MVP PHASE 3: Manual Crop Control
+## 🎯 MVP PHASE 3: Manual Crop Control ✅ COMPLETED
 
 ### Crop Dependencies
-- [ ] Install: `npm install react-easy-crop`
+- [x] Install: `npm install react-easy-crop`
 
 ### Crop API Routes
-- [ ] Create `/app/api/images/[id]/crops/route.ts` - GET (list), POST (create), PATCH (update), DELETE
+- [x] Create `/app/api/images/[id]/crops/route.ts` - GET (list), POST (create), PATCH (update), DELETE
+- [x] Enhanced to automatically regenerate thumbnails when crops are saved/deleted
 
 ### Crop UI Components
-- [ ] Create `/components/images/crop-editor.tsx` - Interactive crop with react-easy-crop
-- [ ] Create `/components/images/crop-list.tsx` - List saved crops with preview
+- [x] Create `/components/images/crop-tool.tsx` - Interactive crop with react-easy-crop (simplified for single crop)
+- [x] ~~Create `/components/images/crop-list.tsx`~~ - Removed (simplified to single crop per image)
 
 ### Integration
-- [ ] Add crop editor to image detail page
-- [ ] Add "Save Crop" button to persist coordinates
-- [ ] Add "Set Active" toggle for export selection
-- [ ] Add crop deletion functionality
+- [x] Add crop tool integrated directly into image detail page
+- [x] Add "Save Crop" / "Update Crop" button to persist coordinates
+- [x] Simplified workflow - one crop per image (automatically active)
+- [x] Combined image preview and crop tool into unified "Crop & Frame Image" section
+- [x] Crop thumbnails automatically generated from cropped region
+
+### UX Enhancements (Beyond Original Plan)
+- [x] Enforce single crop per image workflow (delete old when saving new)
+- [x] Updated project form with resolution dropdown (512x512, 1024x1024, 2048x2048)
+- [x] Automatic EXIF orientation handling to prevent rotated thumbnails
+- [x] Real-time crop status display with coordinates and dimensions
 
 ### Phase 3 Validation
-- [ ] ✅ Can open crop editor on any image
-- [ ] ✅ Can visually drag and resize crop area
-- [ ] ✅ Can save multiple crop regions per image
-- [ ] ✅ Can set one crop as active for export
-- [ ] ✅ Crop coordinates saved to database
+- [x] ✅ Can open crop editor on any image
+- [x] ✅ Can visually drag and resize crop area
+- [x] ✅ Can save crop region per image (simplified to single crop)
+- [x] ✅ Crop automatically set as active
+- [x] ✅ Crop coordinates saved to database
+- [x] ✅ Thumbnails show cropped region when crop is active
 
 ---
 
@@ -308,3 +327,31 @@ After completing Phase 4, you have a working LoRa image manager with:
 - Reference the plan for detailed implementation guidance
 - Each phase builds on the previous one
 - Test thoroughly at each validation checkpoint
+
+---
+
+## 🎉 MVP Progress Summary
+
+### ✅ Phases 1-3 Complete
+We've built a functional LoRa training image manager with:
+
+**Core Features:**
+- SQLite database with Drizzle ORM for project, image, and crop management
+- Full project CRUD with resolution presets (512x512, 1024x1024, 2048x2048)
+- Drag & drop image upload with automatic metadata extraction
+- Manual caption editing for training datasets
+- Interactive crop tool with zoom/pan controls (react-easy-crop)
+- Single crop per image workflow (simplified UX)
+- Automatic thumbnail generation from cropped regions
+- EXIF-aware image processing (prevents rotation issues)
+
+**Technical Highlights:**
+- Next.js 16.1.1 with React 19 and TypeScript 5
+- Turbopack build tool configuration
+- Sharp for server-side image processing
+- Browser-safe utility separation (client vs server components)
+- Responsive UI with Tailwind CSS v4
+
+**Next Steps:**
+- Phase 4: Implement dataset export (ZIP with images + captions)
+- Advanced features: AI captioning, face detection, batch operations, advanced export formats

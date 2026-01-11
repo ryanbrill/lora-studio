@@ -1,0 +1,108 @@
+import { promises as fs } from 'fs';
+import path from 'path';
+import { randomUUID } from 'crypto';
+
+export const UPLOADS_DIR = './public/uploads';
+
+/**
+ * Ensure a directory exists
+ */
+export async function ensureDir(dirPath: string): Promise<void> {
+  try {
+    await fs.mkdir(dirPath, { recursive: true });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+      throw error;
+    }
+  }
+}
+
+/**
+ * Get the upload directory for a project
+ */
+export function getProjectUploadDir(projectId: string): string {
+  return path.join(UPLOADS_DIR, projectId);
+}
+
+/**
+ * Get the full file path for an image
+ */
+export function getImagePath(projectId: string, filename: string): string {
+  return path.join(getProjectUploadDir(projectId), filename);
+}
+
+/**
+ * Get the relative file path (for database storage)
+ */
+export function getRelativeImagePath(projectId: string, filename: string): string {
+  return `/uploads/${projectId}/${filename}`;
+}
+
+/**
+ * Generate a unique filename
+ */
+export function generateUniqueFilename(originalFilename: string): string {
+  const ext = path.extname(originalFilename);
+  const uuid = randomUUID();
+  return `${uuid}${ext}`;
+}
+
+/**
+ * Get thumbnail path for an image
+ */
+export function getThumbnailPath(projectId: string, imageId: string): string {
+  return path.join(getProjectUploadDir(projectId), `${imageId}_thumb.jpg`);
+}
+
+/**
+ * Get relative thumbnail path
+ */
+export function getRelativeThumbnailPath(projectId: string, imageId: string): string {
+  return `/uploads/${projectId}/${imageId}_thumb.jpg`;
+}
+
+/**
+ * Delete a file
+ */
+export async function deleteFile(filePath: string): Promise<void> {
+  try {
+    await fs.unlink(filePath);
+  } catch (error) {
+    // Ignore if file doesn't exist
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      console.error('Error deleting file:', error);
+    }
+  }
+}
+
+/**
+ * Save uploaded file
+ */
+export async function saveUploadedFile(
+  file: File | Buffer,
+  projectId: string,
+  filename: string
+): Promise<string> {
+  const uploadDir = getProjectUploadDir(projectId);
+  await ensureDir(uploadDir);
+
+  const filePath = getImagePath(projectId, filename);
+
+  if (file instanceof Buffer) {
+    await fs.writeFile(filePath, file);
+  } else {
+    const arrayBuffer = await file.arrayBuffer();
+    await fs.writeFile(filePath, Buffer.from(arrayBuffer));
+  }
+
+  return filePath;
+}
+
+/**
+ * Validate file type
+ */
+export function isValidImageType(mimeType: string): boolean {
+  const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
+  return validTypes.includes(mimeType.toLowerCase());
+}
+
