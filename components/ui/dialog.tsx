@@ -48,8 +48,9 @@ export function DialogTrigger({ children, asChild }: { children: React.ReactNode
       onClick: (e: React.MouseEvent) => {
         e.preventDefault();
         onOpenChange(true);
-        if (children.props.onClick) {
-          children.props.onClick(e);
+        const childProps = children.props as { onClick?: (e: React.MouseEvent) => void };
+        if (childProps.onClick) {
+          childProps.onClick(e);
         }
       },
     } as React.HTMLAttributes<HTMLElement>);

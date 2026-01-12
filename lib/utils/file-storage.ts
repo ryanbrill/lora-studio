@@ -104,7 +104,7 @@ export async function saveUploadedFile(
 
   if (file instanceof Buffer) {
     await fs.writeFile(filePath, file);
-  } else {
+  } else if (file instanceof File) {
     const arrayBuffer = await file.arrayBuffer();
     await fs.writeFile(filePath, Buffer.from(arrayBuffer));
   }

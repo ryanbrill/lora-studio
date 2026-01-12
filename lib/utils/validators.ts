@@ -22,7 +22,7 @@ export const updateProjectSchema = z.object({
 // Image validators
 export const updateImageSchema = z.object({
   caption: z.string().optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 // Crop region validators

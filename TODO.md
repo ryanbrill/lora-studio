@@ -4,7 +4,8 @@
 - ✅ **Phase 1: Core Foundation** - COMPLETED
 - ✅ **Phase 2: Image Upload & Manual Editing** - COMPLETED
 - ✅ **Phase 3: Manual Crop Control** - COMPLETED
-- 🎯 **Next: Phase 4 - Basic Export**
+- ✅ **Phase 4: Basic Export** - COMPLETED
+- 🎯 **Next: Phase 5 - Auto-Captioning (AI)**
 
 ---
 
@@ -123,27 +124,27 @@
 
 ---
 
-## 🎯 MVP PHASE 4: Basic Export
+## 🎯 MVP PHASE 4: Basic Export ✅ COMPLETED
 
 ### Export Dependencies
-- [ ] Install: `npm install archiver`
-- [ ] Install dev: `npm install -D @types/archiver`
+- [x] Install: `npm install archiver`
+- [x] Install dev: `npm install -D @types/archiver`
 
 ### Export Service
-- [ ] Create `/lib/services/export-builder.ts` - ZIP generation with images + captions
+- [x] Create `/lib/services/export-builder.ts` - ZIP generation with images + captions
 
 ### Export API
-- [ ] Create `/app/api/projects/[id]/export/route.ts` - POST to generate and download ZIP
+- [x] Create `/app/api/projects/[id]/export/route.ts` - POST to generate and download ZIP
 
 ### Export UI
-- [ ] Create `/components/export/export-dialog.tsx` - Export configuration dialog
-- [ ] Add "Export Project" button to project page
+- [x] Create `/components/export/export-dialog.tsx` - Export configuration dialog
+- [x] Add "Export Project" button to project page
 
 ### Phase 4 Validation
-- [ ] ✅ Can export project as ZIP file
-- [ ] ✅ ZIP contains images and .txt caption files
-- [ ] ✅ Can choose to export with crops applied
-- [ ] ✅ Can specify target resolution for export
+- [x] ✅ Can export project as ZIP file
+- [x] ✅ ZIP contains images and .txt caption files
+- [x] ✅ Can choose to export with crops applied
+- [x] ✅ Can specify target resolution for export
 
 ---
 
@@ -330,10 +331,10 @@ After completing Phase 4, you have a working LoRa image manager with:
 
 ---
 
-## 🎉 MVP Progress Summary
+## 🎉 MVP COMPLETE!
 
-### ✅ Phases 1-3 Complete
-We've built a functional LoRa training image manager with:
+### ✅ Phases 1-4 Complete
+We've built a complete MVP LoRa training image manager with:
 
 **Core Features:**
 - SQLite database with Drizzle ORM for project, image, and crop management
@@ -344,14 +345,19 @@ We've built a functional LoRa training image manager with:
 - Single crop per image workflow (simplified UX)
 - Automatic thumbnail generation from cropped regions
 - EXIF-aware image processing (prevents rotation issues)
+- **Dataset export as ZIP with configurable options:**
+  - Apply crops or export original images
+  - Target resolution selection (512x512, 768x768, 1024x1024, 2048x2048, or original)
+  - Output format selection (JPEG or PNG)
+  - Automatic caption file generation (.txt files)
 
 **Technical Highlights:**
 - Next.js 16.1.1 with React 19 and TypeScript 5
 - Turbopack build tool configuration
 - Sharp for server-side image processing
+- Archiver for ZIP generation
 - Browser-safe utility separation (client vs server components)
 - Responsive UI with Tailwind CSS v4
 
 **Next Steps:**
-- Phase 4: Implement dataset export (ZIP with images + captions)
 - Advanced features: AI captioning, face detection, batch operations, advanced export formats

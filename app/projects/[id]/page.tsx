@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ImageUploader } from '@/components/images/image-uploader';
 import { ImageGrid } from '@/components/images/image-grid';
+import { ExportDialog } from '@/components/export/export-dialog';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,7 +62,12 @@ export default async function ProjectDetailPage({
               <Button variant="outline">Edit Project</Button>
             </Link>
             {projectImages.length > 0 && (
-              <Button>Export Dataset</Button>
+              <ExportDialog
+                projectId={id}
+                defaultResolution={projectData.defaultResolution}
+              >
+                <Button>Export Dataset</Button>
+              </ExportDialog>
             )}
           </div>
         </div>
