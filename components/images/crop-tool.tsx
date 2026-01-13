@@ -20,6 +20,7 @@ interface CropToolProps {
     croppedAreaY?: number;
     croppedAreaWidth?: number;
     croppedAreaHeight?: number;
+    zoom?: number;
   }) => Promise<void>;
   saving: boolean;
   hasCrop: boolean;
@@ -29,6 +30,7 @@ interface CropToolProps {
     width: number;
     height: number;
   };
+  initialZoom?: number;
 }
 
 interface Point {
@@ -52,6 +54,7 @@ export function CropTool({
   saving,
   hasCrop,
   initialCroppedArea,
+  initialZoom,
 }: CropToolProps) {
   // Parse target resolution for aspect ratio (always square for LoRa)
   const { width: targetWidth, height: targetHeight } =
@@ -59,7 +62,7 @@ export function CropTool({
   const aspect = targetWidth / targetHeight;
 
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(initialZoom || 1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const [croppedArea, setCroppedArea] = useState<Area | null>(null);
 
@@ -84,6 +87,7 @@ export function CropTool({
       croppedAreaY: croppedArea.y,
       croppedAreaWidth: croppedArea.width,
       croppedAreaHeight: croppedArea.height,
+      zoom: zoom,
     });
   };
 

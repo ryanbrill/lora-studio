@@ -60,6 +60,7 @@ export const cropRegions = sqliteTable('crop_regions', {
   croppedAreaY: real('cropped_area_y'),
   croppedAreaWidth: real('cropped_area_width'),
   croppedAreaHeight: real('cropped_area_height'),
+  zoom: real('zoom'),
   isActive: integer('is_active', { mode: 'boolean' }).default(false),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()

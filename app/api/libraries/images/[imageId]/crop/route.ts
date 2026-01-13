@@ -19,7 +19,7 @@ export async function POST(
     const body = await request.json();
 
     // Validate crop data
-    const { x, y, width, height } = body;
+    const { x, y, width, height, croppedAreaX, croppedAreaY, croppedAreaWidth, croppedAreaHeight, zoom } = body;
     if (
       typeof x !== 'number' ||
       typeof y !== 'number' ||
@@ -44,7 +44,17 @@ export async function POST(
     }
 
     const imageData = image[0];
-    const cropData = JSON.stringify({ x, y, width, height });
+    const cropData = JSON.stringify({
+      x,
+      y,
+      width,
+      height,
+      croppedAreaX,
+      croppedAreaY,
+      croppedAreaWidth,
+      croppedAreaHeight,
+      zoom,
+    });
 
     // Update the library image with default crop data
     const updated = await db
@@ -95,7 +105,7 @@ export async function PATCH(
     const body = await request.json();
 
     // Validate crop data
-    const { x, y, width, height } = body;
+    const { x, y, width, height, croppedAreaX, croppedAreaY, croppedAreaWidth, croppedAreaHeight, zoom } = body;
     if (
       typeof x !== 'number' ||
       typeof y !== 'number' ||
@@ -120,7 +130,17 @@ export async function PATCH(
     }
 
     const imageData = image[0];
-    const cropData = JSON.stringify({ x, y, width, height });
+    const cropData = JSON.stringify({
+      x,
+      y,
+      width,
+      height,
+      croppedAreaX,
+      croppedAreaY,
+      croppedAreaWidth,
+      croppedAreaHeight,
+      zoom,
+    });
 
     // Update the library image with new crop data
     const updated = await db

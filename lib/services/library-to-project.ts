@@ -1,10 +1,11 @@
 import { db } from '@/lib/db';
-import { images, libraryImages } from '@/lib/db/schema';
+import { images, libraryImages, cropRegions, projects } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { randomUUID } from 'crypto';
 import { imageProcessor } from './image-processor';
+import { parseResolution } from '@/lib/utils/validators';
 import {
   ensureDir,
   getProjectUploadDir,
@@ -12,6 +13,8 @@ import {
   getRelativeImagePath,
   getThumbnailPath,
   getRelativeThumbnailPath,
+  getCroppedImagePath,
+  getRelativeCroppedImagePath,
 } from '@/lib/utils/file-storage';
 
 export interface AddLibraryImagesToProjectResult {
@@ -119,6 +122,73 @@ export async function addLibraryImagesToProject(
       };
 
       const inserted = await db.insert(images).values(newImage).returning();
+
+      // If library image has default crop, create crop region for project image
+      if (libImage.defaultCropData) {
+        try {
+          const cropData = JSON.parse(libImage.defaultCropData);
+
+          // Get project to access target resolution
+          const project = await db
+            .select()
+            .from(projects)
+            .where(eq(projects.id, projectId))
+            .limit(1);
+
+          if (project.length > 0) {
+            const targetResolution = parseResolution(project[0].defaultResolution);
+
+            // Create crop region entry
+            const newCropRegion = {
+              id: randomUUID(),
+              imageId: newImageId,
+              name: `${project[0].defaultResolution} crop`,
+              x: cropData.x,
+              y: cropData.y,
+              width: cropData.width,
+              height: cropData.height,
+              croppedAreaX: cropData.croppedAreaX,
+              croppedAreaY: cropData.croppedAreaY,
+              croppedAreaWidth: cropData.croppedAreaWidth,
+              croppedAreaHeight: cropData.croppedAreaHeight,
+              zoom: cropData.zoom,
+              isActive: true,
+            };
+
+            await db.insert(cropRegions).values(newCropRegion);
+
+            // Generate cropped image at target resolution
+            const croppedImagePath = getCroppedImagePath(projectId, newImageId);
+            await imageProcessor.crop(
+              destOriginalPath,
+              croppedImagePath,
+              {
+                x: cropData.x,
+                y: cropData.y,
+                width: cropData.width,
+                height: cropData.height,
+              },
+              targetResolution
+            );
+
+            // Update image metadata with cropped image path
+            const currentMetadata = inserted[0].metadata ? JSON.parse(inserted[0].metadata) : {};
+            const updatedMetadata = {
+              ...currentMetadata,
+              croppedImagePath: getRelativeCroppedImagePath(projectId, newImageId),
+            };
+
+            await db
+              .update(images)
+              .set({ metadata: JSON.stringify(updatedMetadata) })
+              .where(eq(images.id, newImageId));
+          }
+        } catch (cropError) {
+          console.error('Error creating crop region from library image:', cropError);
+          // Don't fail the entire operation if crop creation fails
+        }
+      }
+
       result.added++;
       result.addedImages.push(inserted[0]);
     } catch (error) {

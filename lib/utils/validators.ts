@@ -37,6 +37,7 @@ export const createCropRegionSchema = z.object({
   croppedAreaY: z.number().optional(),
   croppedAreaWidth: z.number().optional(),
   croppedAreaHeight: z.number().optional(),
+  zoom: z.number().optional(),
   isActive: z.boolean().optional().default(false),
 });
 

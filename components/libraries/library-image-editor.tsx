@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -17,14 +17,29 @@ interface LibraryImageEditorProps {
   library: PhotoLibrary;
 }
 
-export function LibraryImageEditor({ image, library }: LibraryImageEditorProps) {
+export function LibraryImageEditor({ image: initialImage, library }: LibraryImageEditorProps) {
   const router = useRouter();
-  const [defaultCaption, setDefaultCaption] = useState(image.defaultCaption || '');
+  const [image, setImage] = useState<LibraryImage>(initialImage);
+  const [defaultCaption, setDefaultCaption] = useState(initialImage.defaultCaption || '');
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [savingCrop, setSavingCrop] = useState(false);
+
+  // Refetch image data
+  const refetchImage = async () => {
+    try {
+      const response = await fetch(`/api/libraries/images/${image.id}`);
+      if (response.ok) {
+        const data = await response.json();
+        setImage(data);
+        setDefaultCaption(data.defaultCaption || '');
+      }
+    } catch (err) {
+      console.error('Failed to refetch image:', err);
+    }
+  };
 
   // Parse crop data if it exists
   const parsedCrop = image.defaultCropData ? JSON.parse(image.defaultCropData) : null;
@@ -92,6 +107,7 @@ export function LibraryImageEditor({ image, library }: LibraryImageEditorProps) 
     croppedAreaY?: number;
     croppedAreaWidth?: number;
     croppedAreaHeight?: number;
+    zoom?: number;
   }) => {
     setSavingCrop(true);
     setError(null);
@@ -111,7 +127,7 @@ export function LibraryImageEditor({ image, library }: LibraryImageEditorProps) 
 
       setSuccess('Default crop saved successfully');
       setTimeout(() => setSuccess(null), 2000);
-      router.refresh();
+      await refetchImage();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save crop');
     } finally {
@@ -139,7 +155,7 @@ export function LibraryImageEditor({ image, library }: LibraryImageEditorProps) 
 
       setSuccess('Default crop removed successfully');
       setTimeout(() => setSuccess(null), 2000);
-      router.refresh();
+      await refetchImage();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to remove crop');
     } finally {
@@ -277,6 +293,7 @@ export function LibraryImageEditor({ image, library }: LibraryImageEditorProps) 
             </CardHeader>
             <CardContent className="space-y-4">
               <CropTool
+                key={image.defaultCropData || 'no-crop'}
                 imageUrl={image.originalPath}
                 imageWidth={image.width}
                 imageHeight={image.height}
@@ -294,6 +311,7 @@ export function LibraryImageEditor({ image, library }: LibraryImageEditorProps) 
                       }
                     : undefined
                 }
+                initialZoom={parsedCrop?.zoom}
               />
               {parsedCrop && (
                 <Button

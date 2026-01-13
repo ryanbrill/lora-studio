@@ -114,6 +114,7 @@ export function ImageEditor({ image, project }: ImageEditorProps) {
     croppedAreaY?: number;
     croppedAreaWidth?: number;
     croppedAreaHeight?: number;
+    zoom?: number;
   }) => {
     setSavingCrop(true);
     setError(null);
@@ -292,6 +293,7 @@ export function ImageEditor({ image, project }: ImageEditorProps) {
               </div>
             ) : (
               <CropTool
+                key={activeCrop?.id || 'no-crop'}
                 imageUrl={image.filePath}
                 imageWidth={image.width}
                 imageHeight={image.height}
@@ -305,6 +307,7 @@ export function ImageEditor({ image, project }: ImageEditorProps) {
                   width: activeCrop.croppedAreaWidth!,
                   height: activeCrop.croppedAreaHeight!,
                 } : undefined}
+                initialZoom={activeCrop?.zoom ?? undefined}
               />
             )}
           </CardContent>
