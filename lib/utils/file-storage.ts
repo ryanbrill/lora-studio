@@ -3,6 +3,7 @@ import path from 'path';
 import { randomUUID } from 'crypto';
 
 export const UPLOADS_DIR = './public/uploads';
+export const LIBRARIES_DIR = './public/uploads/libraries';
 
 /**
  * Ensure a directory exists
@@ -160,5 +161,70 @@ export function isWebpFormat(mimeType: string, filename?: string): boolean {
   }
 
   return isWebpMime;
+}
+
+// ========== Library-specific path utilities ==========
+
+/**
+ * Get the upload directory for a library
+ */
+export function getLibraryUploadDir(libraryId: string): string {
+  return path.join(LIBRARIES_DIR, libraryId);
+}
+
+/**
+ * Get the originals directory for a library
+ */
+export function getLibraryOriginalsDir(libraryId: string): string {
+  return path.join(getLibraryUploadDir(libraryId), 'originals');
+}
+
+/**
+ * Get the thumbnails directory for a library
+ */
+export function getLibraryThumbnailsDir(libraryId: string): string {
+  return path.join(getLibraryUploadDir(libraryId), 'thumbnails');
+}
+
+/**
+ * Get the full file path for a library image original
+ */
+export function getLibraryImagePath(libraryId: string, imageId: string, ext: string = '.jpg'): string {
+  return path.join(getLibraryOriginalsDir(libraryId), `${imageId}-original${ext}`);
+}
+
+/**
+ * Get the relative file path for a library image (for database storage)
+ */
+export function getRelativeLibraryImagePath(libraryId: string, imageId: string, ext: string = '.jpg'): string {
+  return `/uploads/libraries/${libraryId}/originals/${imageId}-original${ext}`;
+}
+
+/**
+ * Get thumbnail path for a library image
+ */
+export function getLibraryThumbnailPath(libraryId: string, imageId: string): string {
+  return path.join(getLibraryThumbnailsDir(libraryId), `${imageId}-thumb.jpg`);
+}
+
+/**
+ * Get relative thumbnail path for a library image
+ */
+export function getRelativeLibraryThumbnailPath(libraryId: string, imageId: string): string {
+  return `/uploads/libraries/${libraryId}/thumbnails/${imageId}-thumb.jpg`;
+}
+
+/**
+ * Get cropped thumbnail path for a library image
+ */
+export function getLibraryCroppedThumbnailPath(libraryId: string, imageId: string): string {
+  return path.join(getLibraryThumbnailsDir(libraryId), `${imageId}-crop-thumb.jpg`);
+}
+
+/**
+ * Get relative cropped thumbnail path for a library image
+ */
+export function getRelativeLibraryCroppedThumbnailPath(libraryId: string, imageId: string): string {
+  return `/uploads/libraries/${libraryId}/thumbnails/${imageId}-crop-thumb.jpg`;
 }
 

@@ -59,9 +59,29 @@ export const formatResolution = (width: number, height: number): string => {
   return `${width}x${height}`;
 };
 
+// Photo Library validators
+export const createLibrarySchema = z.object({
+  name: z.string().min(1, 'Library name is required').max(100),
+  description: z.string().optional(),
+});
+
+export const updateLibrarySchema = z.object({
+  name: z.string().min(1).max(100).optional(),
+  description: z.string().optional(),
+});
+
+// Library Image validators
+export const updateLibraryImageSchema = z.object({
+  defaultCaption: z.string().optional(),
+  defaultCropData: z.string().optional(), // JSON string
+});
+
 // Type exports
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;
 export type UpdateImageInput = z.infer<typeof updateImageSchema>;
 export type CreateCropRegionInput = z.infer<typeof createCropRegionSchema>;
 export type UpdateCropRegionInput = z.infer<typeof updateCropRegionSchema>;
+export type CreateLibraryInput = z.infer<typeof createLibrarySchema>;
+export type UpdateLibraryInput = z.infer<typeof updateLibrarySchema>;
+export type UpdateLibraryImageInput = z.infer<typeof updateLibraryImageSchema>;

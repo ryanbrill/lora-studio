@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "Bash(npx drizzle-kit generate)",
-      "Bash(npx drizzle-kit:*)"
+      "Bash(npx drizzle-kit:*)",
+      "Bash(npm run build:*)"
     ]
   }
 }

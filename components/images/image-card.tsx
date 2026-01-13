@@ -10,7 +10,11 @@ export function ImageCard({ image }: ImageCardProps) {
   const metadata = image.metadata ? JSON.parse(image.metadata) : {};
   const thumbnailPath = metadata.thumbnailPath || image.filePath;
   // Add cache-busting query parameter using updatedAt timestamp
-  const imageUrl = `${thumbnailPath}?v=${image.updatedAt?.getTime() || Date.now()}`;
+  // updatedAt can be a Date object or a timestamp number from the API
+  const timestamp = image.updatedAt instanceof Date
+    ? image.updatedAt.getTime()
+    : (typeof image.updatedAt === 'number' ? image.updatedAt : Date.now());
+  const imageUrl = `${thumbnailPath}?v=${timestamp}`;
 
   return (
     <Link href={`/projects/${image.projectId}/image/${image.id}`}>
