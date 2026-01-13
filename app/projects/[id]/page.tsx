@@ -39,23 +39,26 @@ export default async function ProjectDetailPage({
   const projectData = project[0];
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="min-h-screen">
+      <div className="container-wide py-12">
       {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center justify-between mb-4">
-          <div>
+      <div className="page-header">
+        <div className="flex items-start justify-between mb-4">
+          <div className="space-y-3">
             <Link
               href="/projects"
-              className="text-sm text-muted-foreground hover:text-foreground mb-2 inline-block"
+              className="text-sm text-muted hover:text-foreground inline-block"
             >
               ← Back to Projects
             </Link>
-            <h1 className="text-4xl font-bold">{projectData.name}</h1>
-            {projectData.description && (
-              <p className="text-muted-foreground mt-2">
-                {projectData.description}
-              </p>
-            )}
+            <div>
+              <h1>{projectData.name}</h1>
+              {projectData.description && (
+                <p className="text-muted mt-2">
+                  {projectData.description}
+                </p>
+              )}
+            </div>
           </div>
           <div className="flex gap-3">
             <Link href={`/projects/${id}/edit`}>
@@ -72,7 +75,7 @@ export default async function ProjectDetailPage({
           </div>
         </div>
 
-        <div className="flex gap-4 text-sm text-muted-foreground">
+        <div className="flex gap-4 text-small text-muted">
           <span>Default Resolution: {projectData.defaultResolution}</span>
           <span>•</span>
           <span>{projectImages.length} image(s)</span>
@@ -90,9 +93,10 @@ export default async function ProjectDetailPage({
       </Card>
 
       {/* Images Grid */}
-      <div>
-        <h2 className="text-2xl font-semibold mb-4">Images</h2>
+      <div className="page-content">
+        <h2>Images</h2>
         <ImageGrid images={projectImages} />
+      </div>
       </div>
     </div>
   );

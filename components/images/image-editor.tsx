@@ -154,17 +154,18 @@ export function ImageEditor({ image, project }: ImageEditorProps) {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl">
-      {/* Header */}
-      <div className="mb-6">
-        <Link
-          href={`/projects/${project.id}`}
-          className="text-sm text-muted-foreground hover:text-foreground mb-2 inline-block"
-        >
-          ← Back to {project.name}
-        </Link>
-        <h1 className="text-3xl font-bold">{image.originalFilename}</h1>
-      </div>
+    <div className="min-h-screen">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 max-w-6xl">
+        {/* Header */}
+        <div className="page-header">
+          <Link
+            href={`/projects/${project.id}`}
+            className="text-sm text-muted hover:text-foreground inline-block"
+          >
+            ← Back to {project.name}
+          </Link>
+          <h1>{image.originalFilename}</h1>
+        </div>
 
       {/* Alerts */}
       {error && (
@@ -308,6 +309,7 @@ export function ImageEditor({ image, project }: ImageEditorProps) {
             )}
           </CardContent>
         </Card>
+      </div>
       </div>
     </div>
   );

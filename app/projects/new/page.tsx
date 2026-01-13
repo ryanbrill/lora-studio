@@ -1,17 +1,21 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { ProjectForm } from '@/components/projects/project-form';
 
 export default function NewProjectPage() {
   return (
-    <div className="container mx-auto px-4 py-8 max-w-2xl">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-3xl">Create New Project</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ProjectForm />
-        </CardContent>
-      </Card>
+    <div className="min-h-screen">
+      <div className="container-wide py-12">
+        <div className="page-header">
+          <h1>Create New Project</h1>
+          <p className="text-muted">Set up a new LoRa training dataset project</p>
+        </div>
+
+        <Card>
+          <CardContent className="pt-6">
+            <ProjectForm />
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
