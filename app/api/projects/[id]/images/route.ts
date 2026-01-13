@@ -15,6 +15,7 @@ import {
   getRelativeThumbnailPath,
   isValidImageType,
   isHeicFormat,
+  isWebpFormat,
   saveUploadedFile,
 } from '@/lib/utils/file-storage';
 import path from 'path';
@@ -89,8 +90,10 @@ export async function POST(
       let mimeType = file.type;
       let fileSize = file.size;
 
-      // Check if file is HEIC and needs conversion
-      const needsConversion = isHeicFormat(file.type, file.name);
+      // Check if file needs conversion to JPEG
+      const isHeic = isHeicFormat(file.type, file.name);
+      const isWebp = isWebpFormat(file.type, file.name);
+      const needsConversion = isHeic || isWebp;
 
       if (needsConversion) {
         // Generate filename with .jpg extension for converted file
@@ -103,7 +106,6 @@ export async function POST(
         const ext = file.name.toLowerCase().split('.').pop();
         if (ext === 'jpg' || ext === 'jpeg') mimeType = 'image/jpeg';
         else if (ext === 'png') mimeType = 'image/png';
-        else if (ext === 'webp') mimeType = 'image/webp';
       }
 
       const filePath = getImagePath(id, filename);
@@ -112,15 +114,19 @@ export async function POST(
       const arrayBuffer = await file.arrayBuffer();
 
       if (needsConversion) {
-        // Save temporary HEIC file
+        // Save temporary file
         const tempFilename = `temp_${randomUUID()}${path.extname(file.name)}`;
         const tempFilePath = getImagePath(id, tempFilename);
         await saveUploadedFile(Buffer.from(arrayBuffer), id, tempFilename);
 
-        // Convert HEIC to JPEG
-        await imageProcessor.convertHeicToJpeg(tempFilePath, filePath);
+        // Convert to JPEG based on format
+        if (isHeic) {
+          await imageProcessor.convertHeicToJpeg(tempFilePath, filePath);
+        } else if (isWebp) {
+          await imageProcessor.convertWebpToJpeg(tempFilePath, filePath);
+        }
 
-        // Delete temporary HEIC file
+        // Delete temporary file
         const fs = await import('fs/promises');
         await fs.unlink(tempFilePath);
 

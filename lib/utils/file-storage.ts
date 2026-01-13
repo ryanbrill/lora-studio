@@ -147,3 +147,18 @@ export function isHeicFormat(mimeType: string, filename?: string): boolean {
   return isHeicMime;
 }
 
+/**
+ * Check if file is WEBP format by MIME type or extension
+ */
+export function isWebpFormat(mimeType: string, filename?: string): boolean {
+  const isWebpMime = mimeType.toLowerCase() === 'image/webp';
+
+  // Also check extension
+  if (filename) {
+    const ext = filename.toLowerCase().split('.').pop();
+    return isWebpMime || ext === 'webp';
+  }
+
+  return isWebpMime;
+}
+

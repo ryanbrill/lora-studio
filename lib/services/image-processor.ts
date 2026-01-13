@@ -177,6 +177,19 @@ export class ImageProcessor {
       .jpeg({ quality: 90 })
       .toFile(outputPath);
   }
+
+  /**
+   * Convert WEBP to JPEG
+   */
+  async convertWebpToJpeg(
+    inputPath: string,
+    outputPath: string
+  ): Promise<void> {
+    await sharp(inputPath)
+      .rotate() // Auto-rotate based on EXIF orientation
+      .jpeg({ quality: 90 })
+      .toFile(outputPath);
+  }
 }
 
 // Export singleton instance
