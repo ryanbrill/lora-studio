@@ -8,7 +8,9 @@ import { imageProcessor } from './image-processor';
 import { parseResolution } from '@/lib/utils/validators';
 import {
   ensureDir,
-  getProjectUploadDir,
+  getProjectOriginalsDir,
+  getProjectThumbnailsDir,
+  getProjectCroppedDir,
   getImagePath,
   getRelativeImagePath,
   getThumbnailPath,
@@ -38,8 +40,10 @@ export async function addLibraryImagesToProject(
     addedImages: [],
   };
 
-  // Ensure project upload directory exists
-  await ensureDir(getProjectUploadDir(projectId));
+  // Ensure all project subdirectories exist
+  await ensureDir(getProjectOriginalsDir(projectId));
+  await ensureDir(getProjectThumbnailsDir(projectId));
+  await ensureDir(getProjectCroppedDir(projectId));
 
   for (const libraryImageId of libraryImageIds) {
     try {

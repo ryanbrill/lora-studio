@@ -3,6 +3,7 @@ import path from 'path';
 import { randomUUID } from 'crypto';
 
 export const UPLOADS_DIR = './public/uploads';
+export const PROJECTS_DIR = './public/uploads/projects';
 export const LIBRARIES_DIR = './public/uploads/libraries';
 
 /**
@@ -22,21 +23,42 @@ export async function ensureDir(dirPath: string): Promise<void> {
  * Get the upload directory for a project
  */
 export function getProjectUploadDir(projectId: string): string {
-  return path.join(UPLOADS_DIR, projectId);
+  return path.join(PROJECTS_DIR, projectId);
+}
+
+/**
+ * Get the originals directory for a project
+ */
+export function getProjectOriginalsDir(projectId: string): string {
+  return path.join(getProjectUploadDir(projectId), 'originals');
+}
+
+/**
+ * Get the thumbnails directory for a project
+ */
+export function getProjectThumbnailsDir(projectId: string): string {
+  return path.join(getProjectUploadDir(projectId), 'thumbnails');
+}
+
+/**
+ * Get the cropped images directory for a project
+ */
+export function getProjectCroppedDir(projectId: string): string {
+  return path.join(getProjectUploadDir(projectId), 'cropped');
 }
 
 /**
  * Get the full file path for an image
  */
 export function getImagePath(projectId: string, filename: string): string {
-  return path.join(getProjectUploadDir(projectId), filename);
+  return path.join(getProjectOriginalsDir(projectId), filename);
 }
 
 /**
  * Get the relative file path (for database storage)
  */
 export function getRelativeImagePath(projectId: string, filename: string): string {
-  return `/uploads/${projectId}/${filename}`;
+  return `/uploads/projects/${projectId}/originals/${filename}`;
 }
 
 /**
@@ -52,28 +74,28 @@ export function generateUniqueFilename(originalFilename: string): string {
  * Get thumbnail path for an image
  */
 export function getThumbnailPath(projectId: string, imageId: string): string {
-  return path.join(getProjectUploadDir(projectId), `${imageId}_thumb.jpg`);
+  return path.join(getProjectThumbnailsDir(projectId), `${imageId}-thumb.jpg`);
 }
 
 /**
  * Get relative thumbnail path
  */
 export function getRelativeThumbnailPath(projectId: string, imageId: string): string {
-  return `/uploads/${projectId}/${imageId}_thumb.jpg`;
+  return `/uploads/projects/${projectId}/thumbnails/${imageId}-thumb.jpg`;
 }
 
 /**
  * Get cropped image path for an image
  */
 export function getCroppedImagePath(projectId: string, imageId: string): string {
-  return path.join(getProjectUploadDir(projectId), `${imageId}_cropped.jpg`);
+  return path.join(getProjectCroppedDir(projectId), `${imageId}-cropped.jpg`);
 }
 
 /**
  * Get relative cropped image path
  */
 export function getRelativeCroppedImagePath(projectId: string, imageId: string): string {
-  return `/uploads/${projectId}/${imageId}_cropped.jpg`;
+  return `/uploads/projects/${projectId}/cropped/${imageId}-cropped.jpg`;
 }
 
 /**
@@ -98,8 +120,10 @@ export async function saveUploadedFile(
   projectId: string,
   filename: string
 ): Promise<string> {
-  const uploadDir = getProjectUploadDir(projectId);
-  await ensureDir(uploadDir);
+  // Ensure all project subdirectories exist
+  await ensureDir(getProjectOriginalsDir(projectId));
+  await ensureDir(getProjectThumbnailsDir(projectId));
+  await ensureDir(getProjectCroppedDir(projectId));
 
   const filePath = getImagePath(projectId, filename);
 
