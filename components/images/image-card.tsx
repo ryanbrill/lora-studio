@@ -35,11 +35,19 @@ export function ImageCard({ image }: ImageCardProps) {
             </p>
           </div>
         </div>
-        {image.caption && (
-          <div className="absolute top-2 right-2 bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-medium shadow-sm">
-            Captioned
-          </div>
-        )}
+        {/* Badges */}
+        <div className="absolute top-2 right-2 flex gap-2">
+          {image.sourceLibraryId && (
+            <div className="bg-green-600 text-white px-3 py-1 rounded-full text-xs font-medium shadow-sm">
+              From Library
+            </div>
+          )}
+          {image.caption && (
+            <div className="bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-medium shadow-sm">
+              Captioned
+            </div>
+          )}
+        </div>
       </div>
     </Link>
   );

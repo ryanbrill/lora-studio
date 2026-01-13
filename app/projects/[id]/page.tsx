@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ImageUploader } from '@/components/images/image-uploader';
 import { ImageGrid } from '@/components/images/image-grid';
 import { ExportDialog } from '@/components/export/export-dialog';
+import { LibrarySelectorDialog } from '@/components/projects/library-selector-dialog';
 
 export const dynamic = 'force-dynamic';
 
@@ -85,7 +86,12 @@ export default async function ProjectDetailPage({
       {/* Upload Section */}
       <Card className="mb-8">
         <CardHeader>
-          <CardTitle>Upload Images</CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle>Add Images</CardTitle>
+            <LibrarySelectorDialog projectId={id}>
+              <Button variant="outline">Add from Library</Button>
+            </LibrarySelectorDialog>
+          </div>
         </CardHeader>
         <CardContent>
           <ImageUploader projectId={id} />
