@@ -66,6 +66,8 @@ export function ImageUploader({ projectId, onUploadComplete }: ImageUploaderProp
       'image/jpeg': ['.jpg', '.jpeg'],
       'image/png': ['.png'],
       'image/webp': ['.webp'],
+      'image/heic': ['.heic'],
+      'image/heif': ['.heif'],
     },
     disabled: uploading,
     multiple: true,
@@ -102,7 +104,7 @@ export function ImageUploader({ projectId, onUploadComplete }: ImageUploaderProp
               Drag & drop images here, or click to select
             </p>
             <p className="text-sm text-muted-foreground">
-              Supports: JPG, PNG, WebP
+              Supports: JPG, PNG, WebP, HEIC (auto-converts to JPG)
             </p>
           </div>
         )}

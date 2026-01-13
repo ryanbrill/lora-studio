@@ -14,8 +14,10 @@ import {
   getThumbnailPath,
   getRelativeThumbnailPath,
   isValidImageType,
+  isHeicFormat,
   saveUploadedFile,
 } from '@/lib/utils/file-storage';
+import path from 'path';
 import { eq } from 'drizzle-orm';
 
 // GET /api/projects/[id]/images - List all images in a project
@@ -76,19 +78,59 @@ export async function POST(
     for (const file of files) {
       if (!(file instanceof File)) continue;
 
-      // Validate file type
-      if (!isValidImageType(file.type)) {
-        console.warn(`Skipping invalid file type: ${file.type}`);
+      // Validate file type (check both MIME type and file extension)
+      if (!isValidImageType(file.type, file.name)) {
+        console.warn(`Skipping invalid file type: ${file.type} for file: ${file.name}`);
         continue;
       }
 
       const imageId = randomUUID();
-      const filename = generateUniqueFilename(file.name);
+      let filename = generateUniqueFilename(file.name);
+      let mimeType = file.type;
+      let fileSize = file.size;
+
+      // Check if file is HEIC and needs conversion
+      const needsConversion = isHeicFormat(file.type, file.name);
+
+      if (needsConversion) {
+        // Generate filename with .jpg extension for converted file
+        const baseFilename = path.basename(filename, path.extname(filename));
+        filename = `${baseFilename}.jpg`;
+        // Update MIME type to JPEG since we'll be converting
+        mimeType = 'image/jpeg';
+      } else if (file.type === 'application/octet-stream') {
+        // Normalize MIME type for other supported formats that came as octet-stream
+        const ext = file.name.toLowerCase().split('.').pop();
+        if (ext === 'jpg' || ext === 'jpeg') mimeType = 'image/jpeg';
+        else if (ext === 'png') mimeType = 'image/png';
+        else if (ext === 'webp') mimeType = 'image/webp';
+      }
+
       const filePath = getImagePath(id, filename);
 
       // Save file
       const arrayBuffer = await file.arrayBuffer();
-      await saveUploadedFile(Buffer.from(arrayBuffer), id, filename);
+
+      if (needsConversion) {
+        // Save temporary HEIC file
+        const tempFilename = `temp_${randomUUID()}${path.extname(file.name)}`;
+        const tempFilePath = getImagePath(id, tempFilename);
+        await saveUploadedFile(Buffer.from(arrayBuffer), id, tempFilename);
+
+        // Convert HEIC to JPEG
+        await imageProcessor.convertHeicToJpeg(tempFilePath, filePath);
+
+        // Delete temporary HEIC file
+        const fs = await import('fs/promises');
+        await fs.unlink(tempFilePath);
+
+        // Update file size to the converted JPEG size
+        const stats = await fs.stat(filePath);
+        fileSize = stats.size;
+      } else {
+        // Save file directly
+        await saveUploadedFile(Buffer.from(arrayBuffer), id, filename);
+      }
 
       // Extract metadata
       const metadata = await imageProcessor.getMetadata(filePath);
@@ -104,8 +146,8 @@ export async function POST(
         filename,
         originalFilename: file.name,
         filePath: getRelativeImagePath(id, filename),
-        fileSize: file.size,
-        mimeType: file.type,
+        fileSize,
+        mimeType,
         width: metadata.width,
         height: metadata.height,
         aspectRatio: metadata.aspectRatio,
@@ -132,10 +174,3 @@ export async function POST(
     );
   }
 }
-
-// Disable body parsing for file uploads
-export const config = {
-  api: {
-    bodyParser: false,
-  },
-};

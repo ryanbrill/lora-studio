@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import path from 'path';
 import { promises as fs } from 'fs';
+import convert from 'heic-convert';
 
 export interface ImageMetadata {
   width: number;
@@ -150,6 +151,31 @@ export class ImageProcessor {
         await pipeline.webp({ quality: 90 }).toFile(outputPath);
         break;
     }
+  }
+
+  /**
+   * Convert HEIC to JPEG
+   */
+  async convertHeicToJpeg(
+    inputPath: string,
+    outputPath: string
+  ): Promise<void> {
+    // Read the HEIC file
+    const inputBuffer = await fs.readFile(inputPath);
+
+    // Convert HEIC to JPEG using heic-convert
+    // heic-convert expects a Uint8Array, but types are incorrect - cast to any
+    const outputBuffer = await convert({
+      buffer: Uint8Array.from(inputBuffer) as any,
+      format: 'JPEG',
+      quality: 0.9, // 0-1 scale for heic-convert
+    });
+
+    // Use Sharp to apply auto-rotation and save
+    await sharp(Buffer.from(outputBuffer))
+      .rotate() // Auto-rotate based on EXIF orientation
+      .jpeg({ quality: 90 })
+      .toFile(outputPath);
   }
 }
 

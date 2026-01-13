@@ -113,10 +113,37 @@ export async function saveUploadedFile(
 }
 
 /**
- * Validate file type
+ * Validate file type by MIME type and extension
  */
-export function isValidImageType(mimeType: string): boolean {
-  const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
-  return validTypes.includes(mimeType.toLowerCase());
+export function isValidImageType(mimeType: string, filename?: string): boolean {
+  const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg', 'image/heic', 'image/heif'];
+
+  // Check MIME type
+  if (validTypes.includes(mimeType.toLowerCase())) {
+    return true;
+  }
+
+  // Check file extension for HEIC files (browsers often send as application/octet-stream)
+  if (filename && mimeType === 'application/octet-stream') {
+    const ext = filename.toLowerCase().split('.').pop();
+    return ext === 'heic' || ext === 'heif';
+  }
+
+  return false;
+}
+
+/**
+ * Check if file is HEIC/HEIF format by MIME type or extension
+ */
+export function isHeicFormat(mimeType: string, filename?: string): boolean {
+  const isHeicMime = mimeType.toLowerCase() === 'image/heic' || mimeType.toLowerCase() === 'image/heif';
+
+  // Also check extension for browsers that send HEIC as application/octet-stream
+  if (filename) {
+    const ext = filename.toLowerCase().split('.').pop();
+    return isHeicMime || ext === 'heic' || ext === 'heif';
+  }
+
+  return isHeicMime;
 }
 
