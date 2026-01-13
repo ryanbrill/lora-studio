@@ -105,19 +105,24 @@ export async function DELETE(
 
     const imageData = image[0];
 
-    // Delete from database
+    // Delete from database (this will cascade delete crop regions)
     await db.delete(images).where(eq(images.id, id));
 
-    // Delete files from filesystem
+    // Delete main image file
     const filePath = path.join('./public', imageData.filePath);
     await deleteFile(filePath);
 
-    // Delete thumbnail if exists
-    const metadata = imageData.metadata ? JSON.parse(imageData.metadata) : {};
-    if (metadata.thumbnailPath) {
-      const thumbPath = path.join('./public', metadata.thumbnailPath);
-      await deleteFile(thumbPath);
-    }
+    // Delete thumbnail
+    const thumbPath = getThumbnailPath(imageData.projectId, imageData.id);
+    await deleteFile(thumbPath);
+
+    // Delete cropped image thumbnail
+    const croppedPath = path.join(
+      './public/uploads',
+      imageData.projectId,
+      `${imageData.id}_cropped.jpg`
+    );
+    await deleteFile(croppedPath);
 
     return NextResponse.json({ message: 'Image deleted successfully' });
   } catch (error) {

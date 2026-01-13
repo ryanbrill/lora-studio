@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { projects } from '@/lib/db/schema';
+import { projects, images } from '@/lib/db/schema';
 import { updateProjectSchema } from '@/lib/utils/validators';
 import { eq } from 'drizzle-orm';
+import { promises as fs } from 'fs';
+import path from 'path';
+import { getProjectUploadDir, deleteFile, getThumbnailPath } from '@/lib/utils/file-storage';
 
 // GET /api/projects/[id] - Get a single project
 export async function GET(
@@ -79,13 +82,53 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const deleted = await db
-      .delete(projects)
-      .where(eq(projects.id, id))
-      .returning();
 
-    if (deleted.length === 0) {
+    // Check if project exists
+    const project = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, id))
+      .limit(1);
+
+    if (project.length === 0) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
+    }
+
+    // Get all images for this project
+    const projectImages = await db
+      .select()
+      .from(images)
+      .where(eq(images.projectId, id));
+
+    // Delete all image files (main, thumbnail, cropped)
+    for (const image of projectImages) {
+      // Delete main image file
+      const filePath = path.join('./public', image.filePath);
+      await deleteFile(filePath);
+
+      // Delete thumbnail
+      const thumbPath = getThumbnailPath(image.projectId, image.id);
+      await deleteFile(thumbPath);
+
+      // Delete cropped image thumbnail
+      const croppedPath = path.join(
+        './public/uploads',
+        image.projectId,
+        `${image.id}_cropped.jpg`
+      );
+      await deleteFile(croppedPath);
+    }
+
+    // Delete from database (cascade will delete images and crop regions)
+    await db.delete(projects).where(eq(projects.id, id));
+
+    // Try to delete the project directory (will only succeed if empty or all files deleted)
+    try {
+      const projectDir = getProjectUploadDir(id);
+      await fs.rmdir(projectDir);
+    } catch (error) {
+      // Ignore errors - directory might not be empty or might not exist
+      console.log('Could not delete project directory:', error);
     }
 
     return NextResponse.json({ message: 'Project deleted successfully' });
