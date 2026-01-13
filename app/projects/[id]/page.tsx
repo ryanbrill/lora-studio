@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ImageUploader } from '@/components/images/image-uploader';
-import { ImageGrid } from '@/components/images/image-grid';
+import { ImageGridWithSelection } from '@/components/images/image-grid-with-selection';
 import { ExportDialog } from '@/components/export/export-dialog';
 import { LibrarySelectorDialog } from '@/components/projects/library-selector-dialog';
 
@@ -101,7 +101,7 @@ export default async function ProjectDetailPage({
       {/* Images Grid */}
       <div className="page-content">
         <h2>Images</h2>
-        <ImageGrid images={projectImages} />
+        <ImageGridWithSelection images={projectImages} projectId={id} />
       </div>
       </div>
     </div>

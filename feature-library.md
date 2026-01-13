@@ -14,7 +14,7 @@ Add "Photo Libraries" as a first-class resource in LoRa Studio - reusable collec
 - ✅ **Phase 3**: Add Library Images to Projects - Batch selection and addition
 
 **Remaining Phases:**
-- ⏳ **Phase 4**: Promote Project Images to Library - NOT STARTED
+- ✅ **Phase 4**: Promote Project Images to Library - COMPLETED
 - ⏳ **Phase 5**: UX & Polish - NOT STARTED
 
 **Additional Improvements Completed:**
@@ -325,7 +325,7 @@ No new dependencies needed - reuse existing:
 ## 📦 PHASE 4: Promote Project Images to Library
 
 ### Promotion API Routes
-- [ ] Create `/app/api/projects/[id]/images/promote/route.ts`
+- [x] Create `/app/api/projects/[id]/images/promote/route.ts`
   - `POST` - Promote selected images to library
   - Accept `imageIds[]` and `targetLibraryId`
   - Option to create new library if `targetLibraryId === 'new'`
@@ -336,11 +336,11 @@ No new dependencies needed - reuse existing:
   - Return promotion summary: { promoted: number, skipped: number (duplicates), errors: [] }
 
 ### Project Image Selection Enhancement
-- [ ] Update `/app/projects/[id]/page.tsx`
+- [x] Update `/app/projects/[id]/page.tsx`
   - Add multi-select checkboxes to image grid
   - Add "Promote Selected to Library" button in batch toolbar
   - Only show when images are selected
-- [ ] Create `/components/projects/promote-dialog.tsx`
+- [x] Create `/components/projects/promote-dialog.tsx`
   - Modal for promotion workflow
   - Dropdown to select existing library (with search)
   - Option to "Create New Library" with inline form
@@ -350,7 +350,7 @@ No new dependencies needed - reuse existing:
   - "Promote" action button with progress indicator
 
 ### Promotion Service
-- [ ] Create `/lib/services/project-to-library.ts`
+- [x] Create `/lib/services/project-to-library.ts`
   - `promoteProjectImagesToLibrary(imageIds[], targetLibraryId, options)`
   - Copy files to library storage
   - Handle deduplication checks
@@ -359,13 +359,13 @@ No new dependencies needed - reuse existing:
   - Return detailed results
 
 ### Phase 4 Validation
-- [ ] ✅ Can select multiple project images
-- [ ] ✅ Can promote to existing library
-- [ ] ✅ Can create new library during promotion
-- [ ] ✅ Duplicate images are detected and skipped
-- [ ] ✅ Promoted images appear in library with correct defaults
-- [ ] ✅ Original project images remain functional
-- [ ] ✅ Project images show library backlink after promotion
+- [x] ✅ Can select multiple project images
+- [x] ✅ Can promote to existing library
+- [x] ✅ Can create new library during promotion
+- [x] ✅ Duplicate images are detected and skipped
+- [x] ✅ Promoted images appear in library with correct defaults
+- [x] ✅ Original project images remain functional
+- [x] ✅ Project images show library backlink after promotion
 
 ---
 
