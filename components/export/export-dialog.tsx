@@ -12,7 +12,13 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Select } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 interface ExportDialogProps {
   projectId: string;
@@ -119,29 +125,31 @@ export function ExportDialog({
           {/* Target Resolution Select */}
           <div className="grid gap-2">
             <Label htmlFor="target-resolution">Target Resolution</Label>
-            <Select
-              id="target-resolution"
-              value={targetResolution}
-              onChange={(e) => setTargetResolution(e.target.value)}
-            >
-              <option value="512x512">512x512</option>
-              <option value="768x768">768x768</option>
-              <option value="1024x1024">1024x1024</option>
-              <option value="2048x2048">2048x2048</option>
-              <option value="">Original Size</option>
+            <Select value={targetResolution} onValueChange={setTargetResolution}>
+              <SelectTrigger id="target-resolution">
+                <SelectValue placeholder="Select resolution" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="512x512">512x512</SelectItem>
+                <SelectItem value="768x768">768x768</SelectItem>
+                <SelectItem value="1024x1024">1024x1024</SelectItem>
+                <SelectItem value="2048x2048">2048x2048</SelectItem>
+                <SelectItem value="">Original Size</SelectItem>
+              </SelectContent>
             </Select>
           </div>
 
           {/* Format Select */}
           <div className="grid gap-2">
             <Label htmlFor="format">Output Format</Label>
-            <Select
-              id="format"
-              value={format}
-              onChange={(e) => setFormat(e.target.value as 'jpeg' | 'png')}
-            >
-              <option value="jpeg">JPEG</option>
-              <option value="png">PNG</option>
+            <Select value={format} onValueChange={(value) => setFormat(value as 'jpeg' | 'png')}>
+              <SelectTrigger id="format">
+                <SelectValue placeholder="Select format" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="jpeg">JPEG</SelectItem>
+                <SelectItem value="png">PNG</SelectItem>
+              </SelectContent>
             </Select>
           </div>
 

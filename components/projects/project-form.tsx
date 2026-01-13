@@ -6,7 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Select } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 interface ProjectFormProps {
   initialData?: {
@@ -100,16 +106,20 @@ export function ProjectForm({ initialData, onSuccess }: ProjectFormProps) {
       <div className="space-y-2">
         <Label htmlFor="defaultResolution">Default Resolution *</Label>
         <Select
-          id="defaultResolution"
           value={formData.defaultResolution}
-          onChange={(e) =>
-            setFormData({ ...formData, defaultResolution: e.target.value })
+          onValueChange={(value) =>
+            setFormData({ ...formData, defaultResolution: value })
           }
           required
         >
-          <option value="512x512">512×512 (SD 1.5)</option>
-          <option value="1024x1024">1024×1024 (SDXL)</option>
-          <option value="2048x2048">2048×2048 (High Res)</option>
+          <SelectTrigger id="defaultResolution">
+            <SelectValue placeholder="Select resolution" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="512x512">512×512 (SD 1.5)</SelectItem>
+            <SelectItem value="1024x1024">1024×1024 (SDXL)</SelectItem>
+            <SelectItem value="2048x2048">2048×2048 (High Res)</SelectItem>
+          </SelectContent>
         </Select>
         <p className="text-sm text-muted-foreground">
           Square resolution for LoRa training images
