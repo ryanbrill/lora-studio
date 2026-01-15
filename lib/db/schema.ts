@@ -35,6 +35,7 @@ export const images = sqliteTable('images', {
   sourceLibraryId: text('source_library_id'),
   sourceLibraryImageId: text('source_library_image_id'),
   contentHash: text('content_hash'), // SHA-256 hash for deduplication
+  sortOrder: integer('sort_order').notNull().default(0),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
     .default(sql`(unixepoch())`),
@@ -96,6 +97,7 @@ export const libraryImages = sqliteTable('library_images', {
   mimeType: text('mime_type').notNull(),
   defaultCaption: text('default_caption'),
   defaultCropData: text('default_crop_data'), // JSON: {x, y, width, height, zoom}
+  sortOrder: integer('sort_order').notNull().default(0),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
     .default(sql`(unixepoch())`),

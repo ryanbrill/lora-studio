@@ -29,6 +29,13 @@
       "when": 1768333750241,
       "tag": "0003_known_turbo",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1768446544356,
+      "tag": "0004_natural_thanos",
+      "breakpoints": true
     }
   ]
 }

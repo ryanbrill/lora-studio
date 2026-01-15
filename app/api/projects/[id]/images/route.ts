@@ -19,7 +19,7 @@ import {
   saveUploadedFile,
 } from '@/lib/utils/file-storage';
 import path from 'path';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 
 // GET /api/projects/[id]/images - List all images in a project
 export async function GET(
@@ -32,7 +32,7 @@ export async function GET(
       .select()
       .from(images)
       .where(eq(images.projectId, id))
-      .orderBy(images.createdAt);
+      .orderBy(images.sortOrder, images.createdAt);
 
     return NextResponse.json(projectImages);
   } catch (error) {
@@ -75,6 +75,13 @@ export async function POST(
     }
 
     const uploadedImages = [];
+
+    // Get max sort_order for this project
+    const maxSortOrderResult = await db
+      .select({ maxOrder: sql<number>`MAX(${images.sortOrder})` })
+      .from(images)
+      .where(eq(images.projectId, id));
+    const nextSortOrder = (maxSortOrderResult[0]?.maxOrder ?? -1) + 1;
 
     for (const file of files) {
       if (!(file instanceof File)) continue;
@@ -162,6 +169,7 @@ export async function POST(
           thumbnailPath: getRelativeThumbnailPath(id, imageId),
           format: metadata.format,
         }),
+        sortOrder: nextSortOrder + uploadedImages.length,
       };
 
       await db.insert(images).values(newImage);

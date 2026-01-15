@@ -4,9 +4,10 @@ import { Image as ImageType } from '@/lib/db/schema';
 
 interface ImageCardProps {
   image: ImageType;
+  disableLink?: boolean;
 }
 
-export function ImageCard({ image }: ImageCardProps) {
+export function ImageCard({ image, disableLink = false }: ImageCardProps) {
   const metadata = image.metadata ? JSON.parse(image.metadata) : {};
   const thumbnailPath = metadata.thumbnailPath || image.filePath;
   // Add cache-busting query parameter using updatedAt timestamp
@@ -16,9 +17,8 @@ export function ImageCard({ image }: ImageCardProps) {
     : (typeof image.updatedAt === 'number' ? image.updatedAt : Date.now());
   const imageUrl = `${thumbnailPath}?v=${timestamp}`;
 
-  return (
-    <Link href={`/projects/${image.projectId}/image/${image.id}`}>
-      <div className="group relative aspect-square overflow-hidden rounded-lg border bg-card hover:shadow-lg transition-all cursor-pointer">
+  const cardContent = (
+    <div className="group relative aspect-square overflow-hidden rounded-lg border bg-card hover:shadow-lg transition-all cursor-pointer">
         <Image
           src={imageUrl}
           alt={image.originalFilename}
@@ -49,6 +49,15 @@ export function ImageCard({ image }: ImageCardProps) {
           )}
         </div>
       </div>
+  );
+
+  if (disableLink) {
+    return cardContent;
+  }
+
+  return (
+    <Link href={`/projects/${image.projectId}/image/${image.id}`}>
+      {cardContent}
     </Link>
   );
 }

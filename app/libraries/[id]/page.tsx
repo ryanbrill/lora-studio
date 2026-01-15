@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PhotoLibrary, LibraryImage } from '@/lib/db/schema';
 import { LibraryImageUploader } from '@/components/libraries/library-image-uploader';
-import { LibraryImageCard } from '@/components/libraries/library-image-card';
+import { SortableLibraryGrid } from '@/components/libraries/sortable-library-grid';
 
 export default function LibraryDetailPage() {
   const params = useParams();
@@ -153,18 +153,7 @@ export default function LibraryDetailPage() {
         {/* Images Grid */}
         <div className="page-content">
           <h2>Images</h2>
-          {images.length === 0 ? (
-            <div className="text-center py-12 text-muted">
-              <p className="text-lg">No images yet</p>
-              <p className="text-sm">Upload images using the form above</p>
-            </div>
-          ) : (
-            <div className="grid gap-6 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {images.map((image) => (
-                <LibraryImageCard key={image.id} image={image} />
-              ))}
-            </div>
-          )}
+          <SortableLibraryGrid images={images} libraryId={id} onReorderComplete={fetchData} />
         </div>
       </div>
     </div>

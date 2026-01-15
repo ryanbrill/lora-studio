@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { images, libraryImages, cropRegions, projects } from '@/lib/db/schema';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { randomUUID } from 'crypto';
@@ -44,6 +44,13 @@ export async function addLibraryImagesToProject(
   await ensureDir(getProjectOriginalsDir(projectId));
   await ensureDir(getProjectThumbnailsDir(projectId));
   await ensureDir(getProjectCroppedDir(projectId));
+
+  // Get max sort_order for this project
+  const maxSortOrderResult = await db
+    .select({ maxOrder: sql<number>`MAX(${images.sortOrder})` })
+    .from(images)
+    .where(eq(images.projectId, projectId));
+  let nextSortOrder = (maxSortOrderResult[0]?.maxOrder ?? -1) + 1;
 
   for (const libraryImageId of libraryImageIds) {
     try {
@@ -123,6 +130,7 @@ export async function addLibraryImagesToProject(
         sourceLibraryId: libImage.libraryId,
         sourceLibraryImageId: libImage.id,
         contentHash: libImage.contentHash,
+        sortOrder: nextSortOrder++,
       };
 
       const inserted = await db.insert(images).values(newImage).returning();

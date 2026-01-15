@@ -1,20 +1,120 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { flushSync } from 'react-dom';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  rectSortingStrategy,
+} from '@dnd-kit/sortable';
 import { Image } from '@/lib/db/schema';
-import { ImageCard } from './image-card';
+import { SortableImageCard } from './sortable-image-card';
 import { Button } from '@/components/ui/button';
 import { PromoteDialog } from '@/components/projects/promote-dialog';
-import { Checkbox } from '@/components/ui/checkbox';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
 interface ImageGridWithSelectionProps {
   images: Image[];
   projectId: string;
 }
 
-export function ImageGridWithSelection({ images, projectId }: ImageGridWithSelectionProps) {
+export function ImageGridWithSelection({ images: initialImages, projectId }: ImageGridWithSelectionProps) {
+  const [images, setImages] = useState(initialImages);
   const [selectedImageIds, setSelectedImageIds] = useState<Set<string>>(new Set());
   const [selectionMode, setSelectionMode] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const router = useRouter();
+
+  // Sync local state when initialImages changes (after refresh)
+  // But don't sync while we're saving to avoid overwriting optimistic updates
+  useEffect(() => {
+    if (!isSaving) {
+      setImages(initialImages);
+    }
+  }, [initialImages, isSaving]);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8, // 8px movement required before drag starts
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (!over || active.id === over.id) {
+      return;
+    }
+
+    const oldIndex = images.findIndex((img) => img.id === active.id);
+    const newIndex = images.findIndex((img) => img.id === over.id);
+
+    if (oldIndex === -1 || newIndex === -1) {
+      return;
+    }
+
+    const newImages = arrayMove(images, oldIndex, newIndex);
+
+    // Optimistically update UI with synchronous render
+    flushSync(() => {
+      setImages(newImages);
+    });
+
+    // Persist to database
+    setIsSaving(true);
+    try {
+      const imageOrders = newImages.map((img, index) => ({
+        id: img.id,
+        sortOrder: index,
+      }));
+
+      console.log('Saving image order:', imageOrders);
+
+      const response = await fetch(
+        `/api/projects/${projectId}/images/reorder`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageOrders }),
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        console.error('Failed to save order:', errorData);
+        throw new Error(errorData.error || 'Failed to save order');
+      }
+
+      const result = await response.json();
+      console.log('Save result:', result);
+
+      toast.success('Image order saved');
+      setIsSaving(false);
+      router.refresh();
+    } catch (error) {
+      console.error('Error saving order:', error);
+      toast.error('Failed to save order');
+      setIsSaving(false);
+      // Revert on error
+      setImages(initialImages);
+    }
+  };
 
   if (images.length === 0) {
     return (
@@ -108,30 +208,29 @@ export function ImageGridWithSelection({ images, projectId }: ImageGridWithSelec
       </div>
 
       {/* Image Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-        {images.map((image) => (
-          <div key={image.id} className="relative group">
-            {selectionMode && (
-              <div className="absolute top-2 left-2 z-10">
-                <Checkbox
-                  checked={selectedImageIds.has(image.id)}
-                  onCheckedChange={() => toggleImageSelection(image.id)}
-                  className="bg-white dark:bg-gray-800 border-2 shadow-lg"
-                />
-              </div>
-            )}
-            <div
-              className={
-                selectionMode && selectedImageIds.has(image.id)
-                  ? 'ring-2 ring-primary ring-offset-2 rounded-lg'
-                  : ''
-              }
-            >
-              <ImageCard image={image} />
-            </div>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext
+          items={images.map((img) => img.id)}
+          strategy={rectSortingStrategy}
+        >
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+            {images.map((image) => (
+              <SortableImageCard
+                key={image.id}
+                image={image}
+                selectionMode={selectionMode}
+                isSelected={selectedImageIds.has(image.id)}
+                onToggleSelection={() => toggleImageSelection(image.id)}
+                disabled={selectionMode || isSaving}
+              />
+            ))}
           </div>
-        ))}
-      </div>
+        </SortableContext>
+      </DndContext>
     </div>
   );
 }

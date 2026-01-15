@@ -4,9 +4,10 @@ import { LibraryImage } from '@/lib/db/schema';
 
 interface LibraryImageCardProps {
   image: LibraryImage;
+  disableLink?: boolean;
 }
 
-export function LibraryImageCard({ image }: LibraryImageCardProps) {
+export function LibraryImageCard({ image, disableLink = false }: LibraryImageCardProps) {
   // Use cropped thumbnail if crop exists, otherwise use regular thumbnail
   const hasCrop = !!image.defaultCropData;
   const thumbnailPath = hasCrop
@@ -20,9 +21,8 @@ export function LibraryImageCard({ image }: LibraryImageCardProps) {
     : (typeof image.updatedAt === 'number' ? image.updatedAt : Date.now());
   const imageUrl = `${thumbnailPath}?v=${timestamp}`;
 
-  return (
-    <Link href={`/libraries/${image.libraryId}/images/${image.id}`}>
-      <div className="group relative aspect-square overflow-hidden rounded-lg border bg-card hover:shadow-lg transition-all cursor-pointer">
+  const cardContent = (
+    <div className="group relative aspect-square overflow-hidden rounded-lg border bg-card hover:shadow-lg transition-all cursor-pointer">
         <Image
           src={imageUrl}
           alt={image.filename}
@@ -54,6 +54,15 @@ export function LibraryImageCard({ image }: LibraryImageCardProps) {
           )}
         </div>
       </div>
+  );
+
+  if (disableLink) {
+    return cardContent;
+  }
+
+  return (
+    <Link href={`/libraries/${image.libraryId}/images/${image.id}`}>
+      {cardContent}
     </Link>
   );
 }

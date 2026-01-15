@@ -18,7 +18,7 @@ import {
   isWebpFormat,
 } from '@/lib/utils/file-storage';
 import path from 'path';
-import { eq } from 'drizzle-orm';
+import { eq, desc, sql } from 'drizzle-orm';
 import { promises as fs } from 'fs';
 
 // GET /api/libraries/[id]/images - List all images in a library
@@ -32,7 +32,7 @@ export async function GET(
       .select()
       .from(libraryImages)
       .where(eq(libraryImages.libraryId, id))
-      .orderBy(libraryImages.createdAt);
+      .orderBy(libraryImages.sortOrder, libraryImages.createdAt);
 
     return NextResponse.json(images);
   } catch (error) {
@@ -78,6 +78,13 @@ export async function POST(
     const uploadedImages = [];
     const duplicates = [];
     const errors = [];
+
+    // Get max sort_order for this library
+    const maxSortOrderResult = await db
+      .select({ maxOrder: sql<number>`MAX(${libraryImages.sortOrder})` })
+      .from(libraryImages)
+      .where(eq(libraryImages.libraryId, id));
+    const nextSortOrder = (maxSortOrderResult[0]?.maxOrder ?? -1) + 1;
 
     for (const file of files) {
       if (!(file instanceof File)) continue;
@@ -180,6 +187,7 @@ export async function POST(
           mimeType,
           defaultCaption: null,
           defaultCropData: null,
+          sortOrder: nextSortOrder + uploadedImages.length,
         };
 
         await db.insert(libraryImages).values(newImage);

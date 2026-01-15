@@ -35,7 +35,7 @@ export default async function ProjectDetailPage({
     .select()
     .from(images)
     .where(eq(images.projectId, id))
-    .orderBy(images.createdAt);
+    .orderBy(images.sortOrder, images.createdAt);
 
   const projectData = project[0];
 
