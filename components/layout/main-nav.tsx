@@ -7,7 +7,6 @@ export function MainNav() {
   const pathname = usePathname();
 
   const links = [
-    { href: '/', label: 'Home' },
     { href: '/projects', label: 'Projects' },
     { href: '/libraries', label: 'Photo Libraries' },
   ];
@@ -26,10 +25,10 @@ export function MainNav() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`text-sm font-medium transition-colors hover:text-primary ${
+                  className={`text-sm font-medium transition-colors hover:text-primary pb-1 border-b-2 ${
                     isActive
-                      ? 'text-foreground'
-                      : 'text-muted-foreground'
+                      ? 'text-foreground border-foreground'
+                      : 'text-muted-foreground border-transparent'
                   }`}
                 >
                   {link.label}
