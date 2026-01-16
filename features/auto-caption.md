@@ -802,6 +802,7 @@ natural beauty.
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.3 | 2026-01-15 | Added in-memory image resizing to 384x384 before API submission to reduce token usage |
 | 1.2 | 2026-01-15 | Extracted model IDs to constants at top of file for easy updates as new models are released |
 | 1.1 | 2026-01-15 | Updated prompts with LoRa-specific training guidance, moved to top of file for easy editing |
 | 1.0 | 2026-01-15 | Initial draft based on user requirements and codebase exploration |

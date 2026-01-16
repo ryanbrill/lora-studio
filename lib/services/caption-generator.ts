@@ -3,6 +3,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import Anthropic from '@anthropic-ai/sdk';
 import { promises as fs } from 'fs';
 import path from 'path';
+import sharp from 'sharp';
 
 // ============================================================================
 // CAPTION GENERATION PROMPTS - Edit these to customize caption behavior
@@ -156,6 +157,12 @@ const GEMINI_MODEL = 'gemini-2.0-flash-exp';
  */
 const CLAUDE_MODEL = 'claude-3-5-sonnet-20240620';
 
+/**
+ * Maximum image size for API submissions (to reduce token usage)
+ * Images are resized in-memory before encoding to base64
+ */
+const MAX_IMAGE_SIZE = 384;
+
 // ============================================================================
 // End of model configurations
 // ============================================================================
@@ -304,16 +311,17 @@ export class CaptionGenerator {
     }
 
     try {
-      // Read and encode image as base64
-      const imageBuffer = await fs.readFile(imagePath);
-      const base64Image = imageBuffer.toString('base64');
-      const ext = path.extname(imagePath).toLowerCase();
+      // Resize image in memory to reduce token usage, then encode to base64
+      const resizedImageBuffer = await sharp(imagePath)
+        .resize(MAX_IMAGE_SIZE, MAX_IMAGE_SIZE, {
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+        .jpeg({ quality: 85 })
+        .toBuffer();
 
-      // Determine MIME type
-      let mimeType = 'image/jpeg';
-      if (ext === '.png') mimeType = 'image/png';
-      else if (ext === '.webp') mimeType = 'image/webp';
-      else if (ext === '.gif') mimeType = 'image/gif';
+      const base64Image = resizedImageBuffer.toString('base64');
+      const mimeType = 'image/jpeg'; // Always JPEG after resize
 
       // Build prompt
       const prompt = this.buildPrompt(config);
@@ -383,16 +391,17 @@ export class CaptionGenerator {
     }
 
     try {
-      // Read image file
-      const imageBuffer = await fs.readFile(imagePath);
-      const base64Image = imageBuffer.toString('base64');
-      const ext = path.extname(imagePath).toLowerCase();
+      // Resize image in memory to reduce token usage, then encode to base64
+      const resizedImageBuffer = await sharp(imagePath)
+        .resize(MAX_IMAGE_SIZE, MAX_IMAGE_SIZE, {
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+        .jpeg({ quality: 85 })
+        .toBuffer();
 
-      // Determine MIME type
-      let mimeType = 'image/jpeg';
-      if (ext === '.png') mimeType = 'image/png';
-      else if (ext === '.webp') mimeType = 'image/webp';
-      else if (ext === '.gif') mimeType = 'image/gif';
+      const base64Image = resizedImageBuffer.toString('base64');
+      const mimeType = 'image/jpeg'; // Always JPEG after resize
 
       // Build prompt
       const prompt = this.buildPrompt(config);
@@ -454,16 +463,17 @@ export class CaptionGenerator {
     }
 
     try {
-      // Read image file
-      const imageBuffer = await fs.readFile(imagePath);
-      const base64Image = imageBuffer.toString('base64');
-      const ext = path.extname(imagePath).toLowerCase();
+      // Resize image in memory to reduce token usage, then encode to base64
+      const resizedImageBuffer = await sharp(imagePath)
+        .resize(MAX_IMAGE_SIZE, MAX_IMAGE_SIZE, {
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+        .jpeg({ quality: 85 })
+        .toBuffer();
 
-      // Determine media type for Claude
-      let mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif' = 'image/jpeg';
-      if (ext === '.png') mediaType = 'image/png';
-      else if (ext === '.webp') mediaType = 'image/webp';
-      else if (ext === '.gif') mediaType = 'image/gif';
+      const base64Image = resizedImageBuffer.toString('base64');
+      const mediaType: 'image/jpeg' = 'image/jpeg'; // Always JPEG after resize
 
       // Build prompt
       const prompt = this.buildPrompt(config);
