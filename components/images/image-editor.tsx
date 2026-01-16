@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatFileSize } from '@/lib/utils/format';
 import { CropTool } from './crop-tool';
+import { AICaptionControls } from '@/components/caption/ai-caption-controls';
 
 interface ImageEditorProps {
   image: ImageType;
@@ -222,6 +223,16 @@ export function ImageEditor({ image, project }: ImageEditorProps) {
                   Manually type or edit the caption for your LoRa training dataset
                 </p>
               </div>
+
+              {/* AI Caption Controls */}
+              <AICaptionControls
+                imageId={image.id}
+                imageType="project"
+                currentCaption={caption}
+                onCaptionGenerated={(newCaption) => setCaption(newCaption)}
+                onError={(err) => setError(err)}
+              />
+
               <Button onClick={handleSave} disabled={saving}>
                 {saving ? 'Saving...' : 'Save Caption'}
               </Button>

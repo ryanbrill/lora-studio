@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatFileSize } from '@/lib/utils/format';
 import { CropTool } from '@/components/images/crop-tool';
+import { AICaptionControls } from '@/components/caption/ai-caption-controls';
 
 interface LibraryImageEditorProps {
   image: LibraryImage;
@@ -231,6 +232,16 @@ export function LibraryImageEditor({ image: initialImage, library }: LibraryImag
                     This default caption will be used when adding this image to projects
                   </p>
                 </div>
+
+                {/* AI Caption Controls */}
+                <AICaptionControls
+                  imageId={image.id}
+                  imageType="library"
+                  currentCaption={defaultCaption}
+                  onCaptionGenerated={(newCaption) => setDefaultCaption(newCaption)}
+                  onError={(err) => setError(err)}
+                />
+
                 <Button onClick={handleSaveCaption} disabled={saving}>
                   {saving ? 'Saving...' : 'Save Default Caption'}
                 </Button>

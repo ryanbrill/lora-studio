@@ -543,65 +543,66 @@ AI_CAPTION_MAX_RETRIES=3
 
 ## 7. Implementation Phases
 
-### Phase 1: Core Single-Image Generation (MVP)
+### Phase 1: Core Single-Image Generation (MVP) ✅ COMPLETED
 **Estimated Scope:** 3-5 days
 
 **Deliverables:**
-- [ ] Backend: `POST /api/caption/generate` endpoint
-- [ ] Service layer: `CaptionGenerator` with OpenAI provider only
-- [ ] Component: `<AICaptionControls>` (basic version)
-- [ ] Integration: Add controls to project image editor
-- [ ] Settings: API key input for OpenAI in settings page
-- [ ] Prompt engineering: Basic "generate" mode with training-optimized style
+- [x] Backend: `POST /api/caption/generate` endpoint
+- [x] Service layer: `CaptionGenerator` with OpenAI provider only
+- [x] Component: `<AICaptionControls>` (basic version)
+- [x] Integration: Add controls to project image editor
+- [x] Settings: API key input for OpenAI in settings page
+- [x] Prompt engineering: Basic "generate" mode with training-optimized style
 
 **Acceptance Criteria:**
-- Users can generate captions for single project images using OpenAI
-- Generated captions populate textarea (not auto-saved)
-- Users can edit before saving
-- Error handling for API failures
+- ✅ Users can generate captions for single project images using OpenAI
+- ✅ Generated captions populate textarea (not auto-saved)
+- ✅ Users can edit before saving
+- ✅ Error handling for API failures
 
-### Phase 2: Multi-Provider & Improve Mode
+### Phase 2: Multi-Provider & Improve Mode ✅ COMPLETED
 **Estimated Scope:** 2-3 days
 
 **Deliverables:**
-- [ ] Add Gemini provider implementation
-- [ ] Add Claude provider implementation
-- [ ] Implement "Improve Caption" mode
-- [ ] Add provider selection dropdown to UI
-- [ ] Add confirmation dialog for overwrite warnings
-- [ ] Settings: API keys for all providers
+- [x] Add Gemini provider implementation (gemini-2.0-flash-exp)
+- [x] Add Claude provider implementation (claude-3-5-sonnet-20241022)
+- [x] Implement "Improve Caption" mode
+- [x] Add provider selection dropdown to UI
+- [x] Add confirmation dialog for overwrite warnings
+- [x] Settings: API keys for all providers
+- [x] Update to latest vision models: GPT-4o, Gemini 2.0, Claude 3.5 Sonnet
 
 **Acceptance Criteria:**
-- Users can choose between OpenAI, Gemini, and Claude
-- "Improve" mode refines existing captions
-- Confirmation required before overwriting existing captions
+- ✅ Users can choose between OpenAI GPT-4o, Google Gemini 2.0, and Anthropic Claude 3.5
+- ✅ "Improve" mode refines existing captions
+- ✅ Confirmation required before overwriting existing captions
 
-### Phase 3: Style & Keyword Customization
+### Phase 3: Style & Keyword Customization ✅ COMPLETED
 **Estimated Scope:** 2 days
 
 **Deliverables:**
-- [ ] Implement 5 caption styles with tailored prompts
-- [ ] Add style selector dropdown to UI
-- [ ] Add keywords input field
-- [ ] Update prompt templates to incorporate styles and keywords
-- [ ] Settings: Default style preference
+- [x] Implement 5 caption styles with tailored prompts
+- [x] Add style selector dropdown to UI
+- [x] Add keywords input field
+- [x] Update prompt templates to incorporate styles and keywords
+- [x] Settings: Default style preference
 
 **Acceptance Criteria:**
-- Users can select caption style (training-optimized, detailed, concise, etc.)
-- Users can specify required keywords
-- AI incorporates keywords naturally into captions
+- ✅ Users can select caption style (training-optimized, detailed, concise, technical, artistic)
+- ✅ Users can specify required keywords
+- ✅ AI incorporates keywords naturally into captions
 
-### Phase 4: Library Image Support
+### Phase 4: Library Image Support ✅ COMPLETED
 **Estimated Scope:** 1-2 days
 
 **Deliverables:**
-- [ ] Extend API to support `imageType: 'library'`
-- [ ] Add `<AICaptionControls>` to library image editor
-- [ ] Update caption saving logic for `defaultCaption` field
+- [x] Extend API to support `imageType: 'library'`
+- [x] Add `<AICaptionControls>` to library image editor
+- [x] Update caption saving logic for `defaultCaption` field
 
 **Acceptance Criteria:**
-- Feature works identically in library context
-- Captions save to `defaultCaption` field for library images
+- ✅ Feature works identically in library context
+- ✅ Captions save to `defaultCaption` field for library images
 
 ### Phase 5: Bulk Caption Generation
 **Estimated Scope:** 4-5 days
@@ -784,14 +785,16 @@ natural beauty.
 
 ### Provider Comparison
 
-| Feature | OpenAI GPT-4V | Google Gemini | Anthropic Claude |
-|---------|---------------|---------------|------------------|
-| Image Size Limit | 20MB | 4MB | 5MB |
+| Feature | OpenAI GPT-4o | Google Gemini 2.0 | Anthropic Claude 3.5 |
+|---------|---------------|-------------------|----------------------|
+| Model | gpt-4o | gemini-2.0-flash-exp | claude-3-5-sonnet-20240620 |
+| Image Size Limit | 20MB | 20MB | 5MB |
 | Supported Formats | JPEG, PNG, WebP, GIF | JPEG, PNG, WebP | JPEG, PNG, WebP, GIF |
-| Context Window | 128K tokens | 32K tokens | 200K tokens |
-| Pricing (per 1K tokens) | $0.01 | $0.00025 | $0.003 |
-| Response Quality | Excellent | Very Good | Excellent |
+| Context Window | 128K tokens | 1M tokens | 200K tokens |
+| Pricing (per 1K tokens) | $0.005 | Free (rate limited) | $0.003 |
+| Response Quality | Excellent | Excellent | Excellent |
 | Speed | Fast | Very Fast | Medium |
+| Status | ✅ Implemented | ✅ Implemented | ✅ Implemented |
 
 ---
 
@@ -799,6 +802,8 @@ natural beauty.
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.2 | 2026-01-15 | Extracted model IDs to constants at top of file for easy updates as new models are released |
+| 1.1 | 2026-01-15 | Updated prompts with LoRa-specific training guidance, moved to top of file for easy editing |
 | 1.0 | 2026-01-15 | Initial draft based on user requirements and codebase exploration |
 
 ---

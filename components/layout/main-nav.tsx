@@ -9,6 +9,7 @@ export function MainNav() {
   const links = [
     { href: '/projects', label: 'Projects' },
     { href: '/libraries', label: 'Photo Libraries' },
+    { href: '/settings', label: 'Settings' },
   ];
 
   return (
