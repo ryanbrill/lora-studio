@@ -160,10 +160,11 @@ export function SortableLibraryGrid({
         strategy={rectSortingStrategy}
       >
         <div className="grid gap-6 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {images.map((image) => (
+          {images.map((image, index) => (
             <SortableLibraryImageCard
               key={image.id}
               image={image}
+              index={index + 1}
               disabled={isSaving}
             />
           ))}

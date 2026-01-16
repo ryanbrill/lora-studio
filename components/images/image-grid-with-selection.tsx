@@ -218,10 +218,11 @@ export function ImageGridWithSelection({ images: initialImages, projectId }: Ima
           strategy={rectSortingStrategy}
         >
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-            {images.map((image) => (
+            {images.map((image, index) => (
               <SortableImageCard
                 key={image.id}
                 image={image}
+                index={index + 1}
                 selectionMode={selectionMode}
                 isSelected={selectedImageIds.has(image.id)}
                 onToggleSelection={() => toggleImageSelection(image.id)}

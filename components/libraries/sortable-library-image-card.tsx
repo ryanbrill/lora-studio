@@ -7,11 +7,13 @@ import { MouseEvent, useState, useEffect } from 'react';
 
 interface SortableLibraryImageCardProps {
   image: LibraryImage;
+  index: number;
   disabled?: boolean;
 }
 
 export function SortableLibraryImageCard({
   image,
+  index,
   disabled,
 }: SortableLibraryImageCardProps) {
   const router = useRouter();
@@ -55,14 +57,19 @@ export function SortableLibraryImageCard({
   };
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      {...attributes}
-      {...listeners}
-      onClick={handleClick}
-    >
-      <LibraryImageCard image={image} disableLink />
+    <div ref={setNodeRef} style={style} className="relative group">
+      <div className="absolute top-2 left-2 z-10">
+        <div className="bg-black text-white px-2 py-1 rounded-full text-xs font-medium">
+          {index}
+        </div>
+      </div>
+      <div
+        {...attributes}
+        {...listeners}
+        onClick={handleClick}
+      >
+        <LibraryImageCard image={image} disableLink />
+      </div>
     </div>
   );
 }

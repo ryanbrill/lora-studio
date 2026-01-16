@@ -8,6 +8,7 @@ import { MouseEvent, useState, useEffect } from 'react';
 
 interface SortableImageCardProps {
   image: Image;
+  index: number;
   selectionMode: boolean;
   isSelected: boolean;
   onToggleSelection: () => void;
@@ -16,6 +17,7 @@ interface SortableImageCardProps {
 
 export function SortableImageCard({
   image,
+  index,
   selectionMode,
   isSelected,
   onToggleSelection,
@@ -63,13 +65,19 @@ export function SortableImageCard({
 
   return (
     <div ref={setNodeRef} style={style} className="relative group">
-      {selectionMode && (
+      {selectionMode ? (
         <div className="absolute top-2 left-2 z-10">
           <Checkbox
             checked={isSelected}
             onCheckedChange={onToggleSelection}
             className="bg-white dark:bg-gray-800 border-2 shadow-lg"
           />
+        </div>
+      ) : (
+        <div className="absolute top-2 left-2 z-10">
+          <div className="bg-black text-white px-2 py-1 rounded-full text-xs font-medium">
+            {index}
+          </div>
         </div>
       )}
       <div
