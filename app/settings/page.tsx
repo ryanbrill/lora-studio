@@ -1,5 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { DebugSettings } from '@/components/settings/debug-settings';
 
 export default function SettingsPage() {
   // Check which API keys are configured
@@ -169,7 +170,10 @@ ANTHROPIC_API_KEY=sk-ant-...`}
             </CardContent>
           </Card>
 
-          {/* Future settings sections can be added here */}
+          {/* Debug Settings */}
+          <DebugSettings />
+
+          {/* About */}
           <Card>
             <CardHeader>
               <CardTitle>About</CardTitle>

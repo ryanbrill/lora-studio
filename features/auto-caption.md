@@ -41,7 +41,7 @@ Integrate AI-powered caption generation using OpenAI, Google Gemini, and Anthrop
 1. Generate a caption for an uncaptioned image with one click
 2. Improve an existing caption by having AI analyze the image and refine the description
 3. Choose which AI provider to use for each caption generation
-4. Specify the tone/style of captions (e.g., detailed, concise, technical)
+4. Select the LoRa type to optimize captions for my specific use case (character, style, or product)
 5. Include specific keywords or tags in generated captions
 6. Select multiple images and generate captions in bulk
 7. Review and approve AI-generated captions before they're saved
@@ -91,12 +91,30 @@ Integrate AI-powered caption generation using OpenAI, Google Gemini, and Anthrop
 - Fallback handling: If selected provider fails, show error and allow retry with different provider
 - Token/cost tracking (optional Phase 2 feature)
 
-### 5.2 Caption Generation Modes
+### 5.2 Intelligent Crop-Aware Processing
+
+The caption generator intelligently uses cropped images when available to ensure captions describe what will actually be used in training:
+
+#### Project Images
+- **Checks for cropped version:** If a cropped image exists at `/uploads/projects/{projectId}/cropped/{imageId}-cropped.jpg`, it's used preferentially
+- **Falls back to original:** If no cropped version exists, uses the original image
+- **Benefit:** Captions describe the specific region the user has cropped for training
+
+#### Library Images
+- **In-memory cropping:** If `defaultCropData` exists in the database, the crop is applied in memory using Sharp
+- **Crop data format:** `{x, y, width, height, zoom}` stored as JSON
+- **Efficient processing:** No temporary files created, crop applied and sent directly to AI
+- **Falls back to original:** If crop data is invalid or missing, uses the original image
+- **Benefit:** Captions always reflect the default crop region without requiring pre-generated files
+
+This ensures that captions accurately describe what the LoRa model will be trained on, especially important for character LoRas where tight facial crops are common.
+
+### 5.3 Caption Generation Modes
 
 #### Mode 1: Generate Caption (New Caption)
 - **Trigger:** User clicks "Generate Caption" button
 - **Behavior:**
-  - Send image to selected AI provider with generation prompt
+  - Send image (or cropped region) to selected AI provider with generation prompt
   - Populate textarea with generated caption (don't auto-save)
   - Show "Save Caption" button to confirm
   - If caption field is not empty, show warning: "This will replace existing caption. Continue?"
@@ -105,21 +123,19 @@ Integrate AI-powered caption generation using OpenAI, Google Gemini, and Anthrop
 - **Trigger:** User clicks "Improve Caption" button
 - **Requirements:** Caption field must not be empty (button disabled if empty)
 - **Behavior:**
-  - Send both image AND existing caption to AI provider
+  - Send both image (or cropped region) AND existing caption to AI provider
   - AI analyzes image and improves/refines the existing caption
   - Show preview of improved caption in modal/dialog
   - User can accept (replaces caption) or cancel (keeps original)
   - Confirmation required before saving
 
-### 5.3 Customization Options
+### 5.4 Customization Options
 
-#### Caption Style/Tone
-Dropdown with preset options:
-- **Detailed** - Comprehensive descriptions including colors, composition, lighting, mood
-- **Concise** - Short, direct descriptions (1-2 sentences)
-- **Technical** - Focus on technical aspects (camera settings, lighting setup, composition rules)
-- **Artistic** - Emphasize aesthetic qualities, mood, artistic style
-- **Training-optimized** (default) - Optimized for LoRa/AI model training with tags and descriptive phrases
+#### LoRa Type Selection
+Dropdown with use-case-based options optimized for specific LoRa training scenarios:
+- **Character** (default) - Optimized for character-consistent LoRa models. Focuses on subject identity, facial features, physical attributes, expressions, poses, and recognizable characteristics across different contexts.
+- **Style** - Optimized for artistic style LoRa models. Focuses on artistic medium, visual aesthetic, color palette, composition, texture, lighting style, and mood rather than subject matter.
+- **Product** - Optimized for product LoRa models. Focuses on product features, materials, angles, presentation context, and visual merchandising qualities.
 
 #### Keyword/Tag Inclusion
 - Text input field labeled "Required Keywords/Tags (comma-separated)"
@@ -131,7 +147,7 @@ Dropdown with preset options:
 - Not included in Phase 1
 - Could add in Phase 2: Short (1 sentence), Medium (2-3 sentences), Long (paragraph)
 
-### 5.4 Bulk Caption Generation
+### 5.5 Bulk Caption Generation
 
 #### Selection & Trigger
 - **Project context:** Users can select multiple images in `<ImageGridWithSelection>` component
@@ -169,7 +185,7 @@ Dropdown with preset options:
   - Uncheck by default (user must opt-in to overwrite)
   - Show confirmation: "X images have existing captions. Overwrite?"
 
-### 5.5 UI/UX Design
+### 5.6 UI/UX Design
 
 #### Image Editor (Single Image Context)
 
@@ -236,7 +252,7 @@ Dropdown with preset options:
 └───────────────────────────────────────────────────┘
 ```
 
-#### Results Review Dialog
+#### Results Review Dialog (Bulk Processing)
 
 **Shown after batch processing completes:**
 
@@ -262,7 +278,7 @@ Dropdown with preset options:
 └────────────────────────────────────────────────────┘
 ```
 
-### 5.6 Settings/Preferences
+### 5.7 Settings/Preferences
 
 #### New Settings Page Section: "AI Caption Settings"
 
@@ -279,9 +295,9 @@ Dropdown with preset options:
    - Anthropic API Key: `sk-ant-...` (masked input)
    - Storage: Environment variables or secure local storage (NOT in SQLite)
 
-3. **Default Caption Style**
-   - Dropdown: Training-optimized / Detailed / Concise / Technical / Artistic
-   - Default: Training-optimized
+3. **Default LoRa Type**
+   - Dropdown: Character / Style / Product
+   - Default: Character
 
 4. **Bulk Processing**
    - Max images per batch: Number input (default: 100, max: 500)
@@ -302,7 +318,7 @@ Dropdown with preset options:
   imageId: string;           // Project image ID or library image ID
   imageType: 'project' | 'library';
   provider: 'openai' | 'gemini' | 'claude';
-  style: 'training-optimized' | 'detailed' | 'concise' | 'technical' | 'artistic';
+  style: 'character' | 'style' | 'product';
   keywords?: string[];       // Optional keywords to include
   existingCaption?: string;  // For improve mode
   mode: 'generate' | 'improve';
@@ -413,15 +429,14 @@ class CaptionGenerator {
 
 #### Base Prompt Template
 ```
-You are an expert at creating descriptive captions for LoRa model training images.
-Analyze this image and generate a {style} caption.
+You are an expert at creating training captions for LoRa (Low-Rank Adaptation) models used in AI image generation systems like Stable Diffusion and FLUX.
 
-Style guidelines:
-- training-optimized: Use comma-separated tags and descriptive phrases optimized for AI training
-- detailed: Provide comprehensive descriptions including colors, composition, lighting, mood
-- concise: Keep descriptions short and direct (1-2 sentences maximum)
-- technical: Focus on technical photography aspects
-- artistic: Emphasize aesthetic qualities and artistic elements
+Your captions will be used to train custom LoRa models, so accuracy and detail are critical. Focus on visual elements that the model needs to learn and reproduce.
+
+LoRa Type Options:
+- character: Focus on subject identity, facial features, physical attributes, expressions, poses, and recognizable characteristics
+- style: Focus on artistic medium, visual aesthetic, color palette, composition, texture, and mood
+- product: Focus on product features, materials, angles, presentation context, and visual merchandising qualities
 
 {if keywords provided}
 Required keywords to include: {keywords}
@@ -429,7 +444,7 @@ Required keywords to include: {keywords}
 
 {if mode === 'improve'}
 Existing caption: "{existingCaption}"
-Improve this caption by analyzing the image and making it more accurate and descriptive.
+Improve this caption by analyzing the image and making it more accurate and descriptive while following the {style} guidelines.
 {end if}
 
 Return only the caption text, with no additional commentary or explanation.
@@ -552,7 +567,7 @@ AI_CAPTION_MAX_RETRIES=3
 - [x] Component: `<AICaptionControls>` (basic version)
 - [x] Integration: Add controls to project image editor
 - [x] Settings: API key input for OpenAI in settings page
-- [x] Prompt engineering: Basic "generate" mode with training-optimized style
+- [x] Prompt engineering: Basic "generate" mode with character/style/product options
 
 **Acceptance Criteria:**
 - ✅ Users can generate captions for single project images using OpenAI
@@ -577,20 +592,22 @@ AI_CAPTION_MAX_RETRIES=3
 - ✅ "Improve" mode refines existing captions
 - ✅ Confirmation required before overwriting existing captions
 
-### Phase 3: Style & Keyword Customization ✅ COMPLETED
+### Phase 3: Use-Case Optimization & Keyword Customization ✅ COMPLETED
 **Estimated Scope:** 2 days
 
 **Deliverables:**
-- [x] Implement 5 caption styles with tailored prompts
-- [x] Add style selector dropdown to UI
+- [x] Implement 3 use-case-based caption styles (character, style, product) with tailored prompts
+- [x] Add LoRa type selector dropdown to UI
 - [x] Add keywords input field
-- [x] Update prompt templates to incorporate styles and keywords
-- [x] Settings: Default style preference
+- [x] Update prompt templates to incorporate use-case optimization and keywords
+- [x] Write modern 2026 vision model prompts for each LoRa type
+- [x] Settings: Default LoRa type preference
 
 **Acceptance Criteria:**
-- ✅ Users can select caption style (training-optimized, detailed, concise, technical, artistic)
+- ✅ Users can select LoRa type (character, style, product)
 - ✅ Users can specify required keywords
 - ✅ AI incorporates keywords naturally into captions
+- ✅ Captions are optimized for each specific LoRa training use case
 
 ### Phase 4: Library Image Support ✅ COMPLETED
 **Estimated Scope:** 1-2 days
@@ -748,39 +765,29 @@ AI_CAPTION_MAX_RETRIES=3
 
 ### Example Generated Captions
 
-**Training-Optimized Style:**
+**Character LoRa Style:**
 ```
-portrait, young woman, natural lighting, outdoor setting, soft focus background,
-casual attire, warm tones, golden hour, slight smile, looking at camera
-```
-
-**Detailed Style:**
-```
-A portrait photograph of a young woman in her mid-twenties standing outdoors during
-golden hour. She wears a casual denim jacket and white t-shirt. The natural sunlight
-creates a warm glow on her face, highlighting her features. The background is softly
-blurred, showing hints of greenery and trees. She has a subtle, genuine smile and
-makes direct eye contact with the camera. The overall mood is relaxed and natural.
+character portrait, young woman, oval face shape, large brown eyes, small nose, gentle smile,
+shoulder-length wavy brown hair, fair skin, wearing casual denim jacket over white t-shirt,
+relaxed standing pose, front-facing view, looking at camera, neutral pleasant expression,
+soft natural lighting, outdoor setting, golden hour warm tones, blurred background
 ```
 
-**Concise Style:**
+**Style LoRa Style:**
 ```
-Portrait of a young woman in casual attire, photographed outdoors with natural lighting.
-```
-
-**Technical Style:**
-```
-Portrait shot at approximately f/2.8 with shallow depth of field. Subject positioned
-in natural golden hour light (front-lit). Soft bokeh background suggests 85mm+ focal
-length. Exposure balanced for skin tones with warm color temperature (~5500K).
+digital photography, portrait composition, cinematic aesthetic, warm color grading with golden
+and amber tones, soft diffused natural lighting with golden hour quality, shallow depth of field
+with smooth bokeh, high contrast with preserved shadow detail, rule of thirds composition,
+environmental portrait style, editorial fashion photography approach, film-like color science,
+professional retouching, intimate mood
 ```
 
-**Artistic Style:**
+**Product LoRa Style:**
 ```
-An intimate portrait capturing a moment of genuine warmth and connection. The golden
-hour light caresses the subject's features, creating a dreamlike quality enhanced by
-the soft, painterly background blur. The composition speaks to authenticity and
-natural beauty.
+product photography, denim jacket, casual fashion item, medium blue wash denim, silver metal
+buttons, front view, worn by model in lifestyle context, outdoor natural setting, soft natural
+lighting with golden hour warmth, styled with white t-shirt, relaxed fit cut, high quality fabric
+texture visible, professional lifestyle photography, authentic presentation, fashion editorial style
 ```
 
 ### Provider Comparison
@@ -802,6 +809,8 @@ natural beauty.
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 2.1 | 2026-01-16 | Added intelligent crop-aware caption generation: Project images use pre-generated cropped versions when available; Library images apply defaultCropData crops in memory before sending to AI. Captions now focus on the user's intended crop area for all image types. |
+| 2.0 | 2026-01-16 | **Major Update**: Replaced generic style options (training-optimized, detailed, concise, technical, artistic) with use-case-based options (character, style, product). Rewrote all caption generation prompts using 2026 best practices for vision models, with targeted optimization for each LoRa training scenario. |
 | 1.3 | 2026-01-15 | Added in-memory image resizing to 384x384 before API submission to reduce token usage |
 | 1.2 | 2026-01-15 | Extracted model IDs to constants at top of file for easy updates as new models are released |
 | 1.1 | 2026-01-15 | Updated prompts with LoRa-specific training guidance, moved to top of file for easy editing |

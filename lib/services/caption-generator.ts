@@ -44,88 +44,72 @@ Return only the caption text, with no additional commentary or explanation.`;
 
 /**
  * Style-specific guidelines for caption generation
+ * Optimized for three primary LoRa training use cases
  */
 const CAPTION_STYLE_GUIDES = {
-  'training-optimized': `Style: Training-Optimized (Recommended for LoRa)
+  'character': `Style: Character LoRa Training
 
-This style uses comma-separated tags and natural language tags optimized for training diffusion models (Stable Diffusion, FLUX, etc.).
+Generate captions optimized for training character-consistent LoRa models. Focus on features that define the subject's identity and appearance across different contexts.
 
-Guidelines:
-- Start with the main subject or concept (e.g., "portrait of a woman", "landscape photo", "product shot")
-- Include specific visual attributes: pose, expression, clothing, colors, materials, textures
-- Describe lighting: natural light, studio lighting, golden hour, dramatic lighting, soft lighting, etc.
-- Mention composition: close-up, wide shot, from above, low angle, centered, rule of thirds
-- Add environment/setting details: indoor, outdoor, urban, nature, specific locations
-- Include artistic style if relevant: photorealistic, cinematic, artistic, documentary style
-- Add technical photo qualities: sharp focus, bokeh, depth of field, high detail, 8k, professional
-- Use descriptive but concise phrases separated by commas
-- Put the most important elements first
+Format: Use comma-separated descriptive phrases, starting with subject identification.
 
-Example: "portrait of a young woman, confident expression, looking at camera, wearing casual denim jacket, natural outdoor lighting, golden hour, soft focus background, warm color tones, shallow depth of field, professional photography, high detail"
+Prioritize:
+1. Subject type (person, character, animal) and defining characteristics
+2. Facial features: face shape, eyes, nose, mouth, distinctive features, expression
+3. Physical attributes: body type, height indicators, age appearance, skin tone
+4. Hair: style, length, color, texture
+5. Clothing and accessories: style, colors, notable items
+6. Pose and body language: stance, gesture, positioning
+7. Camera framing: close-up, medium shot, full body, angle (front, side, three-quarter)
+8. Expression and mood conveyed by the subject
+9. Background: only if it contextualizes the character
 
-DO NOT use hashtags, markdown formatting, or XML-style tags like <subject>. Use natural, comma-separated descriptions.`,
+Keep descriptions objective and visual. Focus on what makes this character recognizable across different images.
 
-  'detailed': `Style: Detailed Natural Language
+Example: "character portrait, young woman, oval face shape, large brown eyes, small nose, gentle smile, shoulder-length wavy brown hair, fair skin, wearing casual white t-shirt, relaxed standing pose, arms at sides, front-facing view, neutral expression, soft natural lighting, plain background"`,
 
-This style provides comprehensive, sentence-based descriptions ideal for models that benefit from natural language understanding.
+  'style': `Style: Style LoRa Training
 
-Guidelines:
-- Write 2-4 complete, descriptive sentences
-- First sentence: Describe the main subject, action, or scene
-- Second sentence: Detail the environment, setting, lighting, and atmosphere
-- Additional sentences: Mention colors, textures, composition, and artistic qualities
-- Use rich, descriptive language while remaining accurate
-- Include spatial relationships (foreground, background, left, right)
-- Describe mood and visual tone
-- Be specific about materials, fabrics, surfaces, and textures
+Generate captions optimized for training artistic style LoRa models. Focus on visual and aesthetic qualities that define the artistic approach, not the subject matter.
 
-Example: "A young woman in her mid-twenties sits on a wooden bench in an urban park setting. She wears a casual denim jacket over a white t-shirt, with natural sunlight creating soft shadows across her face. The background shows blurred greenery with warm autumn colors, creating a shallow depth of field effect. The overall composition is centered with warm color grading, giving the image a cinematic, professional quality."`,
+Format: Use comma-separated phrases emphasizing technique, color, composition, and artistic elements.
 
-  'concise': `Style: Concise
+Prioritize:
+1. Artistic medium: digital art, oil painting, watercolor, pencil sketch, 3D render, photography style
+2. Visual style: anime, realistic, impressionist, abstract, minimalist, baroque, etc.
+3. Color palette: dominant colors, color relationships, saturation, temperature (warm/cool)
+4. Lighting style: dramatic, soft, high contrast, low-key, rim lighting
+5. Composition: symmetry, rule of thirds, centered, dynamic, balanced
+6. Texture and brushwork: smooth, rough, visible strokes, blended, sharp edges
+7. Line quality: bold, delicate, loose, precise, flowing
+8. Mood and atmosphere: dreamy, energetic, calm, tense, nostalgic
+9. Technical qualities: detail level, focus, depth, perspective
 
-Brief, focused captions that capture the essential elements without excessive detail.
+De-emphasize specific subject details; focus on HOW it's rendered, not WHAT is rendered.
 
-Guidelines:
-- Keep to 1-2 sentences maximum
-- Focus on the primary subject and most important visual elements
-- Include key attributes: subject, action, setting, lighting
-- Omit minor details unless they define the image
-- Use clear, direct language
-- Still mention important training details like lighting and composition
+Example: "digital illustration, anime style, vibrant saturated colors, cool blue and purple color scheme, dramatic side lighting with rim light, dynamic asymmetric composition, smooth gradient shading, clean crisp line art, soft glow effects, dreamy atmospheric mood, high contrast, sharp focus, cel-shaded technique"`,
 
-Example: "Portrait of a young woman in casual attire, seated outdoors with natural lighting and warm tones."`,
+  'product': `Style: Product LoRa Training
 
-  'technical': `Style: Technical Photography
+Generate captions optimized for training product LoRa models. Focus on product features, presentation, and context that showcase the item from various angles and settings.
 
-Focus on photographic and technical aspects important for replicating specific camera and lighting setups.
+Format: Use comma-separated phrases starting with product category and key features.
 
-Guidelines:
-- Describe apparent camera settings: aperture (f-stop), focal length, shutter speed if motion
-- Detail lighting setup: key light, fill light, rim light, light temperature, direction
-- Mention lens characteristics: wide angle, telephoto, macro, focal length (e.g., 85mm, 24mm)
-- Include depth of field details: shallow DoF, deep focus, bokeh quality
-- Describe composition techniques: rule of thirds, leading lines, symmetry, framing
-- Note image quality: sharpness, noise/grain, dynamic range, color science
-- Reference photography styles: studio portrait, environmental portrait, street photography
-- Include post-processing hints if obvious: color grading, contrast, saturation
+Prioritize:
+1. Product category and type
+2. Key visual features: shape, size indicators, design elements
+3. Materials and finishes: metal, plastic, wood, matte, glossy, textured
+4. Colors and patterns: primary colors, color blocking, graphics
+5. Viewing angle: front view, side view, top-down, 45-degree, detail shot
+6. Presentation context: white background, lifestyle setting, in-use, on table, held in hand
+7. Lighting: studio lighting, natural light, dramatic shadows, soft even lighting
+8. Product condition: new, pristine, weathered (if relevant)
+9. Branding elements: logos, labels, packaging (if visible)
+10. Scale and context: with size reference, in environment, standalone
 
-Example: "Portrait captured with 85mm lens at f/2.8, creating shallow depth of field with smooth bokeh. Subject positioned using rule of thirds with key light from camera left at 45 degrees, creating subtle Rembrandt lighting. Natural golden hour illumination provides warm color temperature around 5500K. Sharp focus on eyes with gradual falloff to background. Shot composition follows environmental portrait style with subject in natural setting."`,
+Keep descriptions factual and focused on visual merchandising qualities.
 
-  'artistic': `Style: Artistic & Aesthetic
-
-Emphasize artistic qualities, mood, visual style, and aesthetic elements relevant for creative model training.
-
-Guidelines:
-- Describe the overall aesthetic and artistic style (cinematic, editorial, fine art, etc.)
-- Capture the mood and emotional tone (melancholic, joyful, mysterious, peaceful)
-- Mention artistic techniques: color theory, visual harmony, contrast, texture
-- Reference art movements or styles if applicable: impressionistic, minimalist, dramatic
-- Describe the visual experience and atmosphere
-- Include color palette descriptions: monochromatic, complementary colors, warm/cool tones
-- Note artistic composition: visual balance, negative space, focal points
-- Mention any stylistic processing: film look, vintage, modern, high-key, low-key
-
-Example: "An intimate, cinematic portrait capturing a moment of genuine warmth and introspection. The composition employs a harmonious warm color palette dominated by golden and amber tones, creating a dreamlike, nostalgic atmosphere. Soft, directional lighting caresses the subject's features while the painterly background blur emphasizes the human connection. The image evokes an editorial fashion photography style with its careful attention to visual balance and emotional resonance."`
+Example: "product photography, wireless headphones, over-ear design, matte black finish with silver metal accents, circular ear cups, padded headband, side view at 45-degree angle, on white seamless background, soft studio lighting with subtle shadow, professional product shot, high detail, clean aesthetic, modern minimal design"`
 };
 
 // ============================================================================
@@ -141,7 +125,7 @@ Example: "An intimate, cinematic portrait capturing a moment of genuine warmth a
  * Current: GPT-4o (latest vision model)
  * See: https://platform.openai.com/docs/models
  */
-const OPENAI_MODEL = 'gpt-4o';
+const OPENAI_MODEL = 'gpt-5.2';
 
 /**
  * Google Gemini model for vision tasks
@@ -155,7 +139,7 @@ const GEMINI_MODEL = 'gemini-2.0-flash-exp';
  * Current: Claude 3.5 Sonnet (June 2024)
  * See: https://docs.anthropic.com/en/docs/about-claude/models
  */
-const CLAUDE_MODEL = 'claude-3-5-sonnet-20240620';
+const CLAUDE_MODEL = 'claude-sonnet-4-5';
 
 /**
  * Maximum image size for API submissions (to reduce token usage)
@@ -167,13 +151,11 @@ const MAX_IMAGE_SIZE = 384;
 // End of model configurations
 // ============================================================================
 
-// Caption style types
+// Caption style types (use-case based)
 export type CaptionStyle =
-  | 'training-optimized'
-  | 'detailed'
-  | 'concise'
-  | 'technical'
-  | 'artistic';
+  | 'character'
+  | 'style'
+  | 'product';
 
 // AI provider types
 export type AIProvider = 'openai' | 'gemini' | 'claude';
@@ -197,6 +179,10 @@ export interface CaptionResult {
   error?: string;
   tokensUsed?: number;
   provider: AIProvider;
+  debugInfo?: {
+    prompt?: string;
+    imageSize?: string;
+  };
 }
 
 // Provider API keys
@@ -214,9 +200,11 @@ export class CaptionGenerator {
   private geminiClient?: GoogleGenerativeAI;
   private claudeClient?: Anthropic;
   private apiKeys: ProviderAPIKeys;
+  private debugMode: boolean;
 
-  constructor(apiKeys: ProviderAPIKeys) {
+  constructor(apiKeys: ProviderAPIKeys, debugMode: boolean = false) {
     this.apiKeys = apiKeys;
+    this.debugMode = debugMode;
 
     // Initialize OpenAI client if key is provided
     if (apiKeys.openai) {
@@ -240,9 +228,11 @@ export class CaptionGenerator {
 
   /**
    * Generate a caption for a single image
+   * @param imageSource - Either a file path (string) or an image Buffer
+   * @param config - Caption generation configuration
    */
   async generateCaption(
-    imagePath: string,
+    imageSource: string | Buffer,
     config: CaptionGeneratorConfig
   ): Promise<CaptionResult> {
     try {
@@ -274,11 +264,11 @@ export class CaptionGenerator {
       // Route to appropriate provider
       switch (config.provider) {
         case 'openai':
-          return await this.generateWithOpenAI(imagePath, config);
+          return await this.generateWithOpenAI(imageSource, config);
         case 'gemini':
-          return await this.generateWithGemini(imagePath, config);
+          return await this.generateWithGemini(imageSource, config);
         case 'claude':
-          return await this.generateWithClaude(imagePath, config);
+          return await this.generateWithClaude(imageSource, config);
         default:
           return {
             success: false,
@@ -299,7 +289,7 @@ export class CaptionGenerator {
    * Generate caption using OpenAI GPT-4 Vision
    */
   private async generateWithOpenAI(
-    imagePath: string,
+    imageSource: string | Buffer,
     config: CaptionGeneratorConfig
   ): Promise<CaptionResult> {
     if (!this.openaiClient) {
@@ -312,7 +302,8 @@ export class CaptionGenerator {
 
     try {
       // Resize image in memory to reduce token usage, then encode to base64
-      const resizedImageBuffer = await sharp(imagePath)
+      // Sharp accepts both file paths (string) and Buffers
+      const resizedImageBuffer = await sharp(imageSource)
         .resize(MAX_IMAGE_SIZE, MAX_IMAGE_SIZE, {
           fit: 'inside',
           withoutEnlargement: true,
@@ -325,6 +316,19 @@ export class CaptionGenerator {
 
       // Build prompt
       const prompt = this.buildPrompt(config);
+
+      // Get resized image dimensions for debug
+      const metadata = await sharp(resizedImageBuffer).metadata();
+
+      if (this.debugMode) {
+        console.log('[OpenAI] Sending to API:', {
+          model: OPENAI_MODEL,
+          imageDimensions: `${metadata.width}x${metadata.height}`,
+          imageSize: `${Math.round(base64Image.length / 1024)}KB (base64)`,
+          promptLength: prompt.length,
+        });
+        console.log('[OpenAI] Full prompt:\n', prompt);
+      }
 
       // Call OpenAI Vision API
       const response = await this.openaiClient.chat.completions.create({
@@ -346,7 +350,7 @@ export class CaptionGenerator {
             ],
           },
         ],
-        max_tokens: 500,
+        max_completion_tokens: 500,
         temperature: 0.7,
       });
 
@@ -365,6 +369,10 @@ export class CaptionGenerator {
         caption,
         tokensUsed: response.usage?.total_tokens,
         provider: 'openai',
+        debugInfo: this.debugMode ? {
+          prompt,
+          imageSize: `${metadata.width}x${metadata.height}`,
+        } : undefined,
       };
     } catch (error) {
       return {
@@ -379,7 +387,7 @@ export class CaptionGenerator {
    * Generate caption using Google Gemini
    */
   private async generateWithGemini(
-    imagePath: string,
+    imageSource: string | Buffer,
     config: CaptionGeneratorConfig
   ): Promise<CaptionResult> {
     if (!this.geminiClient) {
@@ -392,7 +400,8 @@ export class CaptionGenerator {
 
     try {
       // Resize image in memory to reduce token usage, then encode to base64
-      const resizedImageBuffer = await sharp(imagePath)
+      // Sharp accepts both file paths (string) and Buffers
+      const resizedImageBuffer = await sharp(imageSource)
         .resize(MAX_IMAGE_SIZE, MAX_IMAGE_SIZE, {
           fit: 'inside',
           withoutEnlargement: true,
@@ -405,6 +414,19 @@ export class CaptionGenerator {
 
       // Build prompt
       const prompt = this.buildPrompt(config);
+
+      // Get resized image dimensions for debug
+      const metadata = await sharp(resizedImageBuffer).metadata();
+
+      if (this.debugMode) {
+        console.log('[Gemini] Sending to API:', {
+          model: GEMINI_MODEL,
+          imageDimensions: `${metadata.width}x${metadata.height}`,
+          imageSize: `${Math.round(base64Image.length / 1024)}KB (base64)`,
+          promptLength: prompt.length,
+        });
+        console.log('[Gemini] Full prompt:\n', prompt);
+      }
 
       // Get the generative model
       const model = this.geminiClient.getGenerativeModel({
@@ -437,6 +459,10 @@ export class CaptionGenerator {
         success: true,
         caption,
         provider: 'gemini',
+        debugInfo: this.debugMode ? {
+          prompt,
+          imageSize: `${metadata.width}x${metadata.height}`,
+        } : undefined,
       };
     } catch (error) {
       return {
@@ -451,7 +477,7 @@ export class CaptionGenerator {
    * Generate caption using Anthropic Claude
    */
   private async generateWithClaude(
-    imagePath: string,
+    imageSource: string | Buffer,
     config: CaptionGeneratorConfig
   ): Promise<CaptionResult> {
     if (!this.claudeClient) {
@@ -464,7 +490,8 @@ export class CaptionGenerator {
 
     try {
       // Resize image in memory to reduce token usage, then encode to base64
-      const resizedImageBuffer = await sharp(imagePath)
+      // Sharp accepts both file paths (string) and Buffers
+      const resizedImageBuffer = await sharp(imageSource)
         .resize(MAX_IMAGE_SIZE, MAX_IMAGE_SIZE, {
           fit: 'inside',
           withoutEnlargement: true,
@@ -477,6 +504,19 @@ export class CaptionGenerator {
 
       // Build prompt
       const prompt = this.buildPrompt(config);
+
+      // Get resized image dimensions for debug
+      const metadata = await sharp(resizedImageBuffer).metadata();
+
+      if (this.debugMode) {
+        console.log('[Claude] Sending to API:', {
+          model: CLAUDE_MODEL,
+          imageDimensions: `${metadata.width}x${metadata.height}`,
+          imageSize: `${Math.round(base64Image.length / 1024)}KB (base64)`,
+          promptLength: prompt.length,
+        });
+        console.log('[Claude] Full prompt:\n', prompt);
+      }
 
       // Call Claude API with vision
       const response = await this.claudeClient.messages.create({
@@ -520,6 +560,10 @@ export class CaptionGenerator {
         caption,
         tokensUsed: response.usage.input_tokens + response.usage.output_tokens,
         provider: 'claude',
+        debugInfo: this.debugMode ? {
+          prompt,
+          imageSize: `${metadata.width}x${metadata.height}`,
+        } : undefined,
       };
     } catch (error) {
       return {
@@ -551,22 +595,22 @@ export class CaptionGenerator {
    * Get style-specific guidelines
    */
   private getStyleGuide(style: CaptionStyle): string {
-    return CAPTION_STYLE_GUIDES[style] || CAPTION_STYLE_GUIDES['training-optimized'];
+    return CAPTION_STYLE_GUIDES[style] || CAPTION_STYLE_GUIDES['character'];
   }
 
   /**
    * Generate captions for multiple images (bulk processing)
    */
   async generateBulkCaptions(
-    imagePaths: string[],
+    imageSources: (string | Buffer)[],
     config: CaptionGeneratorConfig,
     onProgress?: (completed: number, total: number) => void
   ): Promise<CaptionResult[]> {
     const results: CaptionResult[] = [];
-    const total = imagePaths.length;
+    const total = imageSources.length;
 
-    for (let i = 0; i < imagePaths.length; i++) {
-      const result = await this.generateCaption(imagePaths[i], config);
+    for (let i = 0; i < imageSources.length; i++) {
+      const result = await this.generateCaption(imageSources[i], config);
       results.push(result);
 
       // Report progress
@@ -575,7 +619,7 @@ export class CaptionGenerator {
       }
 
       // Add delay between requests to avoid rate limiting
-      if (i < imagePaths.length - 1) {
+      if (i < imageSources.length - 1) {
         await this.delay(1000); // 1 second delay
       }
     }
@@ -593,13 +637,14 @@ export class CaptionGenerator {
 
 /**
  * Create a caption generator instance with API keys from environment variables
+ * @param debugMode - Enable debug logging and image inspection
  */
-export function createCaptionGenerator(): CaptionGenerator {
+export function createCaptionGenerator(debugMode: boolean = false): CaptionGenerator {
   const apiKeys: ProviderAPIKeys = {
     openai: process.env.OPENAI_API_KEY,
     gemini: process.env.GOOGLE_AI_API_KEY,
     claude: process.env.ANTHROPIC_API_KEY,
   };
 
-  return new CaptionGenerator(apiKeys);
+  return new CaptionGenerator(apiKeys, debugMode);
 }

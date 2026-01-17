@@ -14,7 +14,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 
 type AIProvider = 'openai' | 'gemini' | 'claude';
-type CaptionStyle = 'training-optimized' | 'detailed' | 'concise' | 'technical' | 'artistic';
+type CaptionStyle = 'character' | 'style' | 'product';
 type ImageType = 'project' | 'library';
 
 interface AICaptionControlsProps {
@@ -33,7 +33,7 @@ export function AICaptionControls({
   onError,
 }: AICaptionControlsProps) {
   const [provider, setProvider] = useState<AIProvider>('openai');
-  const [style, setStyle] = useState<CaptionStyle>('training-optimized');
+  const [style, setStyle] = useState<CaptionStyle>('character');
   const [keywords, setKeywords] = useState('');
   const [generating, setGenerating] = useState(false);
   const [improving, setImproving] = useState(false);
@@ -56,6 +56,9 @@ export function AICaptionControls({
         .map((k) => k.trim())
         .filter((k) => k.length > 0);
 
+      // Check if debug mode is enabled
+      const debugMode = localStorage.getItem('lora-studio-caption-debug') === 'true';
+
       const response = await fetch('/api/caption/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -66,6 +69,7 @@ export function AICaptionControls({
           style,
           keywords: keywordArray.length > 0 ? keywordArray : undefined,
           mode: 'generate',
+          debug: debugMode,
         }),
       });
 
@@ -98,6 +102,9 @@ export function AICaptionControls({
         .map((k) => k.trim())
         .filter((k) => k.length > 0);
 
+      // Check if debug mode is enabled
+      const debugMode = localStorage.getItem('lora-studio-caption-debug') === 'true';
+
       const response = await fetch('/api/caption/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -109,6 +116,7 @@ export function AICaptionControls({
           keywords: keywordArray.length > 0 ? keywordArray : undefined,
           mode: 'improve',
           existingCaption: currentCaption,
+          debug: debugMode,
         }),
       });
 
@@ -144,27 +152,25 @@ export function AICaptionControls({
               <SelectValue placeholder="Select provider" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="openai">OpenAI GPT-4o</SelectItem>
-              <SelectItem value="gemini">Google Gemini 2.0</SelectItem>
-              <SelectItem value="claude">Anthropic Claude 3.5</SelectItem>
+              <SelectItem value="openai">OpenAI GPT-5.2</SelectItem>
+              <SelectItem value="gemini">Google Gemini 2.0 Flash Exp</SelectItem>
+              <SelectItem value="claude">Anthropic Claude Sonnet 4.5</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="style" className="text-xs">
-            Caption Style
+            LoRa Type
           </Label>
           <Select value={style} onValueChange={(v) => setStyle(v as CaptionStyle)}>
             <SelectTrigger id="style">
-              <SelectValue placeholder="Select style" />
+              <SelectValue placeholder="Select LoRa type" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="training-optimized">Training-Optimized</SelectItem>
-              <SelectItem value="detailed">Detailed</SelectItem>
-              <SelectItem value="concise">Concise</SelectItem>
-              <SelectItem value="technical">Technical</SelectItem>
-              <SelectItem value="artistic">Artistic</SelectItem>
+              <SelectItem value="character">Character</SelectItem>
+              <SelectItem value="style">Style</SelectItem>
+              <SelectItem value="product">Product</SelectItem>
             </SelectContent>
           </Select>
         </div>

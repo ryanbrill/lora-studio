@@ -46,3 +46,4 @@ next-env.d.ts
 /data/*.db-wal
 /public/uploads/*
 !/public/uploads/.gitkeep
+/public/debug-captions/*
