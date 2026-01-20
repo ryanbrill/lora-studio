@@ -34,7 +34,7 @@ export function ImageGridWithSelection({ images: initialImages, projectId }: Ima
   const [selectedImageIds, setSelectedImageIds] = useState<Set<string>>(new Set());
   const [selectionMode, setSelectionMode] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [showNumbers, setShowNumbers] = useState(true);
+  const [showLabels, setShowLabels] = useState(true);
   const router = useRouter();
 
   // Sync local state when initialImages changes (after refresh)
@@ -176,9 +176,9 @@ export function ImageGridWithSelection({ images: initialImages, projectId }: Ima
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => setShowNumbers(!showNumbers)}
+          onClick={() => setShowLabels(!showLabels)}
         >
-          {showNumbers ? 'Hide Numbers' : 'Show Numbers'}
+          {showLabels ? 'Hide Labels' : 'Show Labels'}
         </Button>
       </div>
 
@@ -245,7 +245,7 @@ export function ImageGridWithSelection({ images: initialImages, projectId }: Ima
                 isSelected={selectedImageIds.has(image.id)}
                 onToggleSelection={() => toggleImageSelection(image.id)}
                 disabled={selectionMode || isSaving}
-                showNumbers={showNumbers}
+                showLabels={showLabels}
               />
             ))}
           </div>

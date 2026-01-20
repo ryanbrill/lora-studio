@@ -13,7 +13,7 @@ interface SortableImageCardProps {
   isSelected: boolean;
   onToggleSelection: () => void;
   disabled?: boolean;
-  showNumbers?: boolean;
+  showLabels?: boolean;
 }
 
 export function SortableImageCard({
@@ -23,7 +23,7 @@ export function SortableImageCard({
   isSelected,
   onToggleSelection,
   disabled,
-  showNumbers = true,
+  showLabels = true,
 }: SortableImageCardProps) {
   const router = useRouter();
   const [wasDragging, setWasDragging] = useState(false);
@@ -75,13 +75,13 @@ export function SortableImageCard({
             className="bg-white dark:bg-gray-800 border-2 shadow-lg"
           />
         </div>
-      ) : showNumbers ? (
+      ) : (
         <div className="absolute top-2 left-2 z-10">
           <div className="bg-black text-white px-2 py-1 rounded-full text-xs font-medium">
             {index}
           </div>
         </div>
-      ) : null}
+      )}
       <div
         className={
           selectionMode && isSelected
@@ -91,7 +91,7 @@ export function SortableImageCard({
         {...(!selectionMode ? { ...attributes, ...listeners } : {})}
         onClick={handleClick}
       >
-        <ImageCard image={image} disableLink />
+        <ImageCard image={image} disableLink showLabels={showLabels} />
       </div>
     </div>
   );

@@ -36,7 +36,7 @@ export function SortableLibraryGrid({
 }: SortableLibraryGridProps) {
   const [images, setImages] = useState(initialImages);
   const [isSaving, setIsSaving] = useState(false);
-  const [showNumbers, setShowNumbers] = useState(true);
+  const [showLabels, setShowLabels] = useState(true);
   const router = useRouter();
 
   // Sync local state when initialImages changes (after refresh)
@@ -164,9 +164,9 @@ export function SortableLibraryGrid({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => setShowNumbers(!showNumbers)}
+          onClick={() => setShowLabels(!showLabels)}
         >
-          {showNumbers ? 'Hide Numbers' : 'Show Numbers'}
+          {showLabels ? 'Hide Labels' : 'Show Labels'}
         </Button>
       </div>
 
@@ -186,7 +186,7 @@ export function SortableLibraryGrid({
                 image={image}
                 index={index + 1}
                 disabled={isSaving}
-                showNumbers={showNumbers}
+                showLabels={showLabels}
               />
             ))}
           </div>

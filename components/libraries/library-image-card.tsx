@@ -5,9 +5,10 @@ import { LibraryImage } from '@/lib/db/schema';
 interface LibraryImageCardProps {
   image: LibraryImage;
   disableLink?: boolean;
+  showLabels?: boolean;
 }
 
-export function LibraryImageCard({ image, disableLink = false }: LibraryImageCardProps) {
+export function LibraryImageCard({ image, disableLink = false, showLabels = true }: LibraryImageCardProps) {
   // Use cropped thumbnail if crop exists, otherwise use regular thumbnail
   const hasCrop = !!image.defaultCropData;
   const thumbnailPath = hasCrop
@@ -41,18 +42,20 @@ export function LibraryImageCard({ image, disableLink = false }: LibraryImageCar
         </div>
 
         {/* Badges */}
-        <div className="absolute top-2 right-2 flex gap-2">
-          {image.defaultCaption && (
-            <div className="bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-medium shadow-sm">
-              Caption
-            </div>
-          )}
-          {hasCrop && (
-            <div className="bg-purple-600 text-white px-3 py-1 rounded-full text-xs font-medium shadow-sm">
-              Cropped
-            </div>
-          )}
-        </div>
+        {showLabels && (
+          <div className="absolute top-2 right-2 flex gap-2">
+            {image.defaultCaption && (
+              <div className="bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-medium shadow-sm">
+                Caption
+              </div>
+            )}
+            {hasCrop && (
+              <div className="bg-purple-600 text-white px-3 py-1 rounded-full text-xs font-medium shadow-sm">
+                Cropped
+              </div>
+            )}
+          </div>
+        )}
       </div>
   );
 

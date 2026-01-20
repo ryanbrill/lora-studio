@@ -5,9 +5,10 @@ import { Image as ImageType } from '@/lib/db/schema';
 interface ImageCardProps {
   image: ImageType;
   disableLink?: boolean;
+  showLabels?: boolean;
 }
 
-export function ImageCard({ image, disableLink = false }: ImageCardProps) {
+export function ImageCard({ image, disableLink = false, showLabels = true }: ImageCardProps) {
   const metadata = image.metadata ? JSON.parse(image.metadata) : {};
   const thumbnailPath = metadata.thumbnailPath || image.filePath;
   // Add cache-busting query parameter using updatedAt timestamp
@@ -36,18 +37,20 @@ export function ImageCard({ image, disableLink = false }: ImageCardProps) {
           </div>
         </div>
         {/* Badges */}
-        <div className="absolute top-2 right-2 flex gap-2">
-          {image.sourceLibraryId && (
-            <div className="bg-green-600 text-white px-3 py-1 rounded-full text-xs font-medium shadow-sm">
-              From Library
-            </div>
-          )}
-          {image.caption && (
-            <div className="bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-medium shadow-sm">
-              Captioned
-            </div>
-          )}
-        </div>
+        {showLabels && (
+          <div className="absolute top-2 right-2 flex gap-2">
+            {image.sourceLibraryId && (
+              <div className="bg-green-600 text-white px-3 py-1 rounded-full text-xs font-medium shadow-sm">
+                From Library
+              </div>
+            )}
+            {image.caption && (
+              <div className="bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-medium shadow-sm">
+                Captioned
+              </div>
+            )}
+          </div>
+        )}
       </div>
   );
 
