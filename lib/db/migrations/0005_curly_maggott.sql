@@ -1,0 +1,1 @@
+ALTER TABLE `projects` ADD `trigger_word` text;

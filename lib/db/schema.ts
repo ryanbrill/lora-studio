@@ -6,6 +6,7 @@ export const projects = sqliteTable('projects', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   description: text('description'),
+  triggerWord: text('trigger_word'),
   defaultResolution: text('default_resolution').notNull().default('512x512'),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()

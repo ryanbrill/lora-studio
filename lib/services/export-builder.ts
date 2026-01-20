@@ -169,8 +169,11 @@ export class ExportBuilder {
           }
         }
 
-        // Write caption file
-        const caption = image.caption || '';
+        // Write caption file (prepend trigger word if set)
+        let caption = image.caption || '';
+        if (project.triggerWord) {
+          caption = caption ? `${project.triggerWord}, ${caption}` : project.triggerWord;
+        }
         await fs.writeFile(outputCaptionPath, caption, 'utf-8');
       }
 

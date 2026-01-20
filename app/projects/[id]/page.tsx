@@ -9,6 +9,7 @@ import { ImageUploader } from '@/components/images/image-uploader';
 import { ImageGridWithSelection } from '@/components/images/image-grid-with-selection';
 import { ExportDialog } from '@/components/export/export-dialog';
 import { LibrarySelectorDialog } from '@/components/projects/library-selector-dialog';
+import { TriggerWordInput } from '@/components/projects/trigger-word-input';
 
 export const dynamic = 'force-dynamic';
 
@@ -80,6 +81,10 @@ export default async function ProjectDetailPage({
           <span>Default Resolution: {projectData.defaultResolution}</span>
           <span>•</span>
           <span>{projectImages.length} image(s)</span>
+        </div>
+
+        <div className="mt-4">
+          <TriggerWordInput projectId={id} initialValue={projectData.triggerWord} />
         </div>
       </div>
 

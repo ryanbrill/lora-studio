@@ -4,6 +4,7 @@ import { z } from 'zod';
 export const createProjectSchema = z.object({
   name: z.string().min(1, 'Project name is required').max(100),
   description: z.string().optional(),
+  triggerWord: z.string().max(100).optional(),
   defaultResolution: z
     .string()
     .regex(/^\d+x\d+$/, 'Resolution must be in format WIDTHxHEIGHT (e.g., 512x512)')
@@ -13,6 +14,7 @@ export const createProjectSchema = z.object({
 export const updateProjectSchema = z.object({
   name: z.string().min(1).max(100).optional(),
   description: z.string().optional(),
+  triggerWord: z.string().max(100).optional().nullable(),
   defaultResolution: z
     .string()
     .regex(/^\d+x\d+$/, 'Resolution must be in format WIDTHxHEIGHT')
