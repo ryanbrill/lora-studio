@@ -16,7 +16,7 @@ export function MainNav() {
     <nav className="border-b">
       <div className="container-wide">
         <div className="flex h-16 items-center gap-8">
-          <Link href="/" className="font-semibold text-lg">
+          <Link href="/" className="font-semibold text-lg no-underline hover:no-underline">
             LoRa Studio
           </Link>
           <div className="flex gap-6">
@@ -26,10 +26,10 @@ export function MainNav() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`text-sm font-medium transition-colors hover:text-primary pb-1 border-b-2 ${
+                  className={`text-sm font-medium transition-colors pb-1 border-b-2 no-underline hover:no-underline ${
                     isActive
-                      ? 'text-foreground border-foreground'
-                      : 'text-muted-foreground border-transparent'
+                      ? 'text-foreground border-foreground hover:text-primary hover:border-primary'
+                      : 'text-muted-foreground border-transparent hover:text-primary hover:border-primary'
                   }`}
                 >
                   {link.label}

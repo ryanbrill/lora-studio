@@ -20,8 +20,8 @@ export function ProjectCard({ project }: ProjectCardProps) {
   });
 
   return (
-    <Link href={`/projects/${project.id}`}>
-      <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+    <Link href={`/projects/${project.id}`} className="no-underline hover:no-underline">
+      <Card className="hover:shadow-lg hover:bg-muted/50 transition-all cursor-pointer">
         <CardHeader>
           <CardTitle className="text-xl">{project.name}</CardTitle>
           <CardDescription>

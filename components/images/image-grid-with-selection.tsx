@@ -34,6 +34,7 @@ export function ImageGridWithSelection({ images: initialImages, projectId }: Ima
   const [selectedImageIds, setSelectedImageIds] = useState<Set<string>>(new Set());
   const [selectionMode, setSelectionMode] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [showNumbers, setShowNumbers] = useState(true);
   const router = useRouter();
 
   // Sync local state when initialImages changes (after refresh)
@@ -118,8 +119,13 @@ export function ImageGridWithSelection({ images: initialImages, projectId }: Ima
 
   if (images.length === 0) {
     return (
-      <div className="text-center py-12 text-muted-foreground">
-        <p>No images yet. Upload some to get started!</p>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2>Images</h2>
+        </div>
+        <div className="text-center py-12 text-muted-foreground">
+          <p>No images yet. Upload some to get started!</p>
+        </div>
       </div>
     );
   }
@@ -164,6 +170,18 @@ export function ImageGridWithSelection({ images: initialImages, projectId }: Ima
 
   return (
     <div className="space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <h2>Images</h2>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setShowNumbers(!showNumbers)}
+        >
+          {showNumbers ? 'Hide Numbers' : 'Show Numbers'}
+        </Button>
+      </div>
+
       {/* Toolbar */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -227,6 +245,7 @@ export function ImageGridWithSelection({ images: initialImages, projectId }: Ima
                 isSelected={selectedImageIds.has(image.id)}
                 onToggleSelection={() => toggleImageSelection(image.id)}
                 disabled={selectionMode || isSaving}
+                showNumbers={showNumbers}
               />
             ))}
           </div>

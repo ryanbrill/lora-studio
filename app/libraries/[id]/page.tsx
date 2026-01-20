@@ -152,7 +152,6 @@ export default function LibraryDetailPage() {
 
         {/* Images Grid */}
         <div className="page-content">
-          <h2>Images</h2>
           <SortableLibraryGrid images={images} libraryId={id} onReorderComplete={fetchData} />
         </div>
       </div>

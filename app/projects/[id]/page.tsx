@@ -100,7 +100,6 @@ export default async function ProjectDetailPage({
 
       {/* Images Grid */}
       <div className="page-content">
-        <h2>Images</h2>
         <ImageGridWithSelection images={projectImages} projectId={id} />
       </div>
       </div>

@@ -19,6 +19,7 @@ import {
 } from '@dnd-kit/sortable';
 import { LibraryImage } from '@/lib/db/schema';
 import { SortableLibraryImageCard } from './sortable-library-image-card';
+import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
@@ -35,6 +36,7 @@ export function SortableLibraryGrid({
 }: SortableLibraryGridProps) {
   const [images, setImages] = useState(initialImages);
   const [isSaving, setIsSaving] = useState(false);
+  const [showNumbers, setShowNumbers] = useState(true);
   const router = useRouter();
 
   // Sync local state when initialImages changes (after refresh)
@@ -142,34 +144,54 @@ export function SortableLibraryGrid({
 
   if (images.length === 0) {
     return (
-      <div className="text-center py-12 text-muted-foreground">
-        <p className="text-lg">No images yet</p>
-        <p className="text-sm">Upload images using the form above</p>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2>Images</h2>
+        </div>
+        <div className="text-center py-12 text-muted-foreground">
+          <p className="text-lg">No images yet</p>
+          <p className="text-sm">Upload images using the form above</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragEnd={handleDragEnd}
-    >
-      <SortableContext
-        items={images.map((img) => img.id)}
-        strategy={rectSortingStrategy}
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <h2>Images</h2>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setShowNumbers(!showNumbers)}
+        >
+          {showNumbers ? 'Hide Numbers' : 'Show Numbers'}
+        </Button>
+      </div>
+
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
       >
-        <div className="grid gap-6 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {images.map((image, index) => (
-            <SortableLibraryImageCard
-              key={image.id}
-              image={image}
-              index={index + 1}
-              disabled={isSaving}
-            />
-          ))}
-        </div>
-      </SortableContext>
-    </DndContext>
+        <SortableContext
+          items={images.map((img) => img.id)}
+          strategy={rectSortingStrategy}
+        >
+          <div className="grid gap-6 grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {images.map((image, index) => (
+              <SortableLibraryImageCard
+                key={image.id}
+                image={image}
+                index={index + 1}
+                disabled={isSaving}
+                showNumbers={showNumbers}
+              />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
+    </div>
   );
 }

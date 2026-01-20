@@ -9,12 +9,14 @@ interface SortableLibraryImageCardProps {
   image: LibraryImage;
   index: number;
   disabled?: boolean;
+  showNumbers?: boolean;
 }
 
 export function SortableLibraryImageCard({
   image,
   index,
   disabled,
+  showNumbers = true,
 }: SortableLibraryImageCardProps) {
   const router = useRouter();
   const [wasDragging, setWasDragging] = useState(false);
@@ -58,11 +60,13 @@ export function SortableLibraryImageCard({
 
   return (
     <div ref={setNodeRef} style={style} className="relative group">
-      <div className="absolute top-2 left-2 z-10">
-        <div className="bg-black text-white px-2 py-1 rounded-full text-xs font-medium">
-          {index}
+      {showNumbers && (
+        <div className="absolute top-2 left-2 z-10">
+          <div className="bg-black text-white px-2 py-1 rounded-full text-xs font-medium">
+            {index}
+          </div>
         </div>
-      </div>
+      )}
       <div
         {...attributes}
         {...listeners}

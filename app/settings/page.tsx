@@ -1,5 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { DebugSettings } from '@/components/settings/debug-settings';
 
 export default function SettingsPage() {
@@ -102,15 +103,17 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                <div>
-                  <h3 className="font-semibold text-sm mb-2">How to Configure API Keys</h3>
-                  <div className="bg-muted p-4 rounded-lg space-y-3 text-sm">
-                    <p>
-                      1. Create a <code className="bg-background px-1 py-0.5 rounded">.env.local</code> file
-                      in your project root if it doesn't exist
-                    </p>
-                    <p>2. Add your API keys:</p>
-                    <pre className="bg-background p-3 rounded text-xs overflow-x-auto">
+                <Accordion type="multiple" className="w-full">
+                  <AccordionItem value="how-to-configure">
+                    <AccordionTrigger className="text-sm">How to Configure API Keys</AccordionTrigger>
+                    <AccordionContent>
+                      <div className="bg-muted p-4 rounded-lg space-y-3 text-sm">
+                        <p>
+                          1. Create a <code className="bg-background px-1 py-0.5 rounded">.env.local</code> file
+                          in your project root if it doesn't exist
+                        </p>
+                        <p>2. Add your API keys:</p>
+                        <pre className="bg-background p-3 rounded text-xs overflow-x-auto">
 {`# OpenAI API Key (Required for AI captions)
 OPENAI_API_KEY=sk-...
 
@@ -119,53 +122,57 @@ GOOGLE_AI_API_KEY=...
 
 # Anthropic API Key (Coming soon)
 ANTHROPIC_API_KEY=sk-ant-...`}
-                    </pre>
-                    <p>3. Restart your development server</p>
-                    <p className="text-xs text-muted-foreground mt-2">
-                      <strong>Security Note:</strong> Never commit your <code>.env.local</code> file
-                      to version control. API keys should be kept secret.
-                    </p>
-                  </div>
-                </div>
+                        </pre>
+                        <p>3. Restart your development server</p>
+                        <p className="text-xs text-muted-foreground mt-2">
+                          <strong>Security Note:</strong> Never commit your <code>.env.local</code> file
+                          to version control. API keys should be kept secret.
+                        </p>
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
 
-                <div>
-                  <h3 className="font-semibold text-sm mb-2">Get API Keys</h3>
-                  <div className="space-y-2 text-sm">
-                    <a
-                      href="https://platform.openai.com/api-keys"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block p-3 border rounded-lg hover:bg-muted transition-colors"
-                    >
-                      <p className="font-medium">OpenAI API Keys →</p>
-                      <p className="text-xs text-muted-foreground">
-                        platform.openai.com/api-keys
-                      </p>
-                    </a>
-                    <a
-                      href="https://aistudio.google.com/apikey"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block p-3 border rounded-lg hover:bg-muted transition-colors"
-                    >
-                      <p className="font-medium">Google AI Studio →</p>
-                      <p className="text-xs text-muted-foreground">
-                        aistudio.google.com/apikey
-                      </p>
-                    </a>
-                    <a
-                      href="https://console.anthropic.com/settings/keys"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block p-3 border rounded-lg hover:bg-muted transition-colors"
-                    >
-                      <p className="font-medium">Anthropic Console →</p>
-                      <p className="text-xs text-muted-foreground">
-                        console.anthropic.com/settings/keys
-                      </p>
-                    </a>
-                  </div>
-                </div>
+                  <AccordionItem value="get-api-keys">
+                    <AccordionTrigger className="text-sm">Get API Keys</AccordionTrigger>
+                    <AccordionContent>
+                      <div className="space-y-2 text-sm">
+                        <a
+                          href="https://platform.openai.com/api-keys"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block p-3 border rounded-lg hover:bg-muted transition-colors"
+                        >
+                          <p className="font-medium">OpenAI API Keys →</p>
+                          <p className="text-xs text-muted-foreground">
+                            platform.openai.com/api-keys
+                          </p>
+                        </a>
+                        <a
+                          href="https://aistudio.google.com/apikey"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block p-3 border rounded-lg hover:bg-muted transition-colors"
+                        >
+                          <p className="font-medium">Google AI Studio →</p>
+                          <p className="text-xs text-muted-foreground">
+                            aistudio.google.com/apikey
+                          </p>
+                        </a>
+                        <a
+                          href="https://console.anthropic.com/settings/keys"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block p-3 border rounded-lg hover:bg-muted transition-colors"
+                        >
+                          <p className="font-medium">Anthropic Console →</p>
+                          <p className="text-xs text-muted-foreground">
+                            console.anthropic.com/settings/keys
+                          </p>
+                        </a>
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
               </div>
             </CardContent>
           </Card>

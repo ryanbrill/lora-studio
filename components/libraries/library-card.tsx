@@ -22,8 +22,8 @@ export function LibraryCard({ library }: LibraryCardProps) {
   const imageText = library.imageCount === 1 ? '1 image' : `${library.imageCount} images`;
 
   return (
-    <Link href={`/libraries/${library.id}`}>
-      <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+    <Link href={`/libraries/${library.id}`} className="no-underline hover:no-underline">
+      <Card className="hover:shadow-lg hover:bg-muted/50 transition-all cursor-pointer">
         <CardHeader>
           <CardTitle className="text-xl">{library.name}</CardTitle>
           <CardDescription>
